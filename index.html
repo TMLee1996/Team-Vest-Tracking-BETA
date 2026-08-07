@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Vest Demo — Quote Tracker</title>
+<style>
+:root{
+  --navy:#0b2545; --blue:#13315c; --accent:#e07a00; --accent2:#134074;
+  --green:#1b873f; --red:#c0392b; --amber:#c77c00; --gray:#5a6a7a;
+  --bg:#f4f6f9; --card:#ffffff; --line:#e2e8f0; --text:#1a2733; --muted:#6b7a8d;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+body{background:var(--bg);color:var(--text);font-size:14px;}
+button{cursor:pointer;font-family:inherit;}
+input,select,textarea{font-family:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--line);border-radius:7px;background:#fff;width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(19,64,116,.12);}
+label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:5px;}
+.topbar{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;height:60px;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(0,0,0,.15);}
+.topbar .brand{display:flex;align-items:center;gap:11px;font-weight:700;}
+.topbar .brand .mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#b85e00);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;}
+.topbar .right{display:flex;align-items:center;gap:12px;}
+.role-badge{font-size:10px;text-transform:uppercase;letter-spacing:.05em;background:rgba(255,255,255,.16);
+  padding:4px 10px;border-radius:20px;font-weight:700;}
+.topbtn{background:rgba(255,255,255,.12);color:#fff;border:none;padding:7px 13px;border-radius:7px;font-size:13px;}
+.topbtn:hover{background:rgba(255,255,255,.22);}
+.layout{display:flex;}
+.sidebar{width:224px;background:#fff;border-right:1px solid var(--line);min-height:calc(100vh - 60px);padding:16px 12px;
+  position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:9px;color:var(--gray);
+  font-weight:600;font-size:14px;margin-bottom:3px;border:none;background:none;width:100%;text-align:left;}
+.nav-item .ic{width:20px;text-align:center;}
+.nav-item:hover{background:#f1f5f9;color:var(--navy);}
+.nav-item.active{background:var(--navy);color:#fff;}
+.nav-section{font-size:10px;text-transform:uppercase;color:#9aa7b5;font-weight:700;letter-spacing:.06em;
+  margin:16px 13px 7px;}
+.main{flex:1;padding:26px 30px;max-width:calc(100vw - 224px);}
+.page-title{font-size:22px;color:var(--navy);font-weight:700;margin-bottom:3px;}
+.page-sub{color:var(--muted);font-size:13px;margin-bottom:22px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:15px;margin-bottom:24px;}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:18px 19px;position:relative;overflow:hidden;}
+.kpi .lbl{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+.kpi .val{font-size:31px;font-weight:800;color:var(--navy);margin-top:6px;}
+.kpi .bar{position:absolute;left:0;top:0;bottom:0;width:5px;}
+.kpi.b-blue .bar{background:var(--accent2);} .kpi.b-green .bar{background:var(--green);}
+.kpi.b-red .bar{background:var(--red);} .kpi.b-amber .bar{background:var(--amber);}
+.kpi.b-orange .bar{background:var(--accent);} .kpi.b-navy .bar{background:var(--navy);}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:4px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:20px 22px;margin-bottom:22px;}
+.card h3{font-size:16px;color:var(--navy);margin-bottom:4px;}
+.card .card-sub{font-size:12px;color:var(--muted);margin-bottom:16px;}
+.card-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+.card-head h3{margin:0;}
+.filterbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;align-items:center;}
+.chip{background:#fff;border:1px solid var(--line);color:var(--gray);padding:8px 14px;border-radius:20px;
+  font-size:13px;font-weight:600;}
+.chip:hover{border-color:var(--accent2);color:var(--navy);}
+.chip.active{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;}
+table{width:100%;border-collapse:collapse;min-width:820px;}
+th{background:#f7f9fc;text-align:left;padding:11px 13px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+  color:var(--muted);font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap;}
+td{padding:11px 13px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafcff;}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+.pill.won{background:#e3f6e9;color:var(--green);} .pill.loss{background:#fdeaea;color:var(--red);}
+.pill.pending{background:#fef3e0;color:var(--amber);}
+.pill.type{background:#eef2f8;color:var(--accent2);}
+.pill.vol{background:#ecebff;color:#4b3fb0;}
+.mini-input{padding:5px 7px;font-size:12px;min-width:118px;}
+.mini-num{padding:5px 7px;font-size:12px;width:64px;min-width:0;text-align:center;}
+.rowbtn{border:none;background:#eef2f7;color:var(--navy);padding:5px 9px;border-radius:6px;font-size:12px;font-weight:600;margin-right:4px;}
+.rowbtn:hover{background:#e2e8f0;}
+.rowbtn.del{background:#fdeaea;color:var(--red);} .rowbtn.del:hover{background:#f9d5d5;}
+.empty{padding:34px;text-align:center;color:var(--muted);font-size:14px;}
+.alert-box{border-radius:11px;padding:16px 18px;margin-bottom:18px;border:1px solid;}
+.alert-box.warn{background:#fff8ec;border-color:#f0d090;}
+.alert-box.danger{background:#fdf0ef;border-color:#f0b8b3;}
+.alert-box h4{font-size:14px;margin-bottom:3px;display:flex;align-items:center;gap:8px;}
+.alert-box.warn h4{color:var(--amber);} .alert-box.danger h4{color:var(--red);}
+.alert-box .a-sub{font-size:12px;color:var(--muted);margin-bottom:11px;}
+.age-badge{background:var(--red);color:#fff;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;}
+.age-badge.warn{background:var(--amber);}
+.parse-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+@media(max-width:900px){.parse-grid{grid-template-columns:1fr;}}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:14px;}
+.form-row.one{grid-template-columns:1fr;}
+.form-row.three{grid-template-columns:1fr 1fr 1fr;}
+.form-row .field-c{margin:0;}
+textarea.email-in{min-height:230px;resize:vertical;font-size:13px;line-height:1.5;}
+.parse-actions{display:flex;gap:10px;margin-top:12px;}
+.detected{font-size:11px;color:var(--green);font-weight:600;margin-top:4px;min-height:14px;}
+.btn{border:none;border-radius:8px;padding:11px 16px;font-weight:600;font-size:14px;transition:.15s;}
+.btn-primary{background:var(--accent);color:#fff;width:100%;} .btn-primary:hover{background:#c96d00;}
+.btn-ghost{background:#eef2f7;color:var(--navy);} .btn-ghost:hover{background:#e2e8f0;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(11,37,69,.55);z-index:60;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:520px;padding:26px;max-height:90vh;overflow-y:auto;}
+.modal h3{color:var(--navy);margin-bottom:16px;}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;}
+.field{margin-bottom:16px;}
+.note-item{background:#f7f9fc;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-bottom:9px;}
+.note-item .meta{font-size:11px;color:var(--muted);font-weight:600;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center;}
+.note-item .body{font-size:13px;line-height:1.5;white-space:pre-wrap;}
+.prog-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle;}
+.modal.wide{max-width:600px;}
+.note-del{border:none;background:none;color:var(--red);font-size:11px;font-weight:700;cursor:pointer;}
+.note-list{max-height:280px;overflow-y:auto;margin-top:6px;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:13px 20px;border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:80;font-weight:600;font-size:14px;opacity:0;transform:translateY(20px);
+  transition:.25s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+.tag{display:inline-block;background:#eef2f8;color:var(--accent2);padding:2px 9px;border-radius:6px;font-size:11px;font-weight:700;margin-right:5px;}
+.rank-cell{display:flex;align-items:center;gap:6px;}
+.rank-num{width:44px;text-align:center;font-weight:800;color:var(--accent);font-size:16px;}
+.hidden{display:none!important;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="mark">TV</div><span>Team Vest Demo</span></div>
+  <div class="right">
+    <span class="role-badge">Manager / Admin Access</span>
+    <button class="topbtn" style="background:var(--accent);font-weight:700" onclick="shareApp()">🔗 Share</button>
+    <button class="topbtn" onclick="exportQuotesJSON()">⬇ Download JSON</button>
+    <button class="topbtn" onclick="importJSON()">⬆ Upload JSON</button>
+    <button class="topbtn" onclick="exportData()">⬇ Backup</button>
+    <button class="topbtn" onclick="importData()">⬆ Restore</button>
+  </div>
+</div>
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main" id="main"></main>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept="application/json" class="hidden">
+<input type="file" id="importJsonFile" accept=".json,application/json" multiple class="hidden">
+<script>
+/* =====================================================================
+   TEAM VEST DEMO — QUOTE TRACKER  —  single combined sheet, no logins.
+   Everyone operates at Manager/Admin level. Data persists locally.
+   ===================================================================== */
+/* ---------------- STORAGE ---------------- */
+const DB = {
+  reps(){ return JSON.parse(localStorage.getItem('hht_reps')||'null'); },
+  saveReps(r){ localStorage.setItem('hht_reps',JSON.stringify(r)); },
+  nses(){ return JSON.parse(localStorage.getItem('hht_nses')||'null'); },
+  saveNses(n){ localStorage.setItem('hht_nses',JSON.stringify(n)); },
+  quotes(){ return JSON.parse(localStorage.getItem('hht_quotes')||'[]'); },
+  saveQuotes(q){ localStorage.setItem('hht_quotes',JSON.stringify(q)); },
+  customers(){ return JSON.parse(localStorage.getItem('hht_customers')||'{}'); },
+  saveCustomers(c){ localStorage.setItem('hht_customers',JSON.stringify(c)); },
+  nsemeta(){ return JSON.parse(localStorage.getItem('hht_nsemeta')||'{}'); },
+  saveNsemeta(m){ localStorage.setItem('hht_nsemeta',JSON.stringify(m)); },
+  /* per-NSE prospects: { nseUser: [ {id,broker,customer,service,volume,frequency,progress,notes:[{ts,text}]} ] } */
+  prospects(){ return JSON.parse(localStorage.getItem('hht_prospects')||'{}'); },
+  saveProspects(p){ localStorage.setItem('hht_prospects',JSON.stringify(p)); }
+};
+/* ---- Apply an embedded SHARE snapshot (from a one-click Share file) before anything else ---- */
+(function applyShare(){
+  try{
+    if(typeof window!=='undefined' && window.__SHARE_DATA__ && localStorage.getItem('hht_share_token')!==window.__SHARE_TOKEN__){
+      const d=window.__SHARE_DATA__;
+      if(d.reps)localStorage.setItem('hht_reps',JSON.stringify(d.reps));
+      if(d.nses)localStorage.setItem('hht_nses',JSON.stringify(d.nses));
+      if(d.quotes)localStorage.setItem('hht_quotes',JSON.stringify(d.quotes));
+      if(d.customers)localStorage.setItem('hht_customers',JSON.stringify(d.customers));
+      if(d.nsemeta)localStorage.setItem('hht_nsemeta',JSON.stringify(d.nsemeta));
+      if(d.prospects)localStorage.setItem('hht_prospects',JSON.stringify(d.prospects));
+      localStorage.setItem('hht_share_token', window.__SHARE_TOKEN__||'1');
+    }
+  }catch(e){}
+})();
+/* ---------------- SEED ---------------- */
+function seed(){
+  if(!DB.reps()){
+    DB.saveReps([
+      {u:'brian', name:'Brian Dover',  nses:['tyler']},
+      {u:'akeeya',name:'Akeeya Powell',nses:['tyler']},
+      {u:'iona',  name:'Iona Collins', nses:[]},
+      {u:'colton',name:'Colton Bush',  nses:[]}
+    ]);
+  }
+  if(!DB.nses()){ DB.saveNses([{u:'tyler', name:'Tyler Lee'}]); }
+  if(!localStorage.getItem('hht_quotes')) DB.saveQuotes([]);
+  if(!localStorage.getItem('hht_customers')) DB.saveCustomers({});
+  if(!localStorage.getItem('hht_nsemeta')) DB.saveNsemeta({});
+  if(!localStorage.getItem('hht_prospects')) DB.saveProspects({});
+}
+seed();
+/* ---- Migrate legacy single-NSE (r.nse) to multi-NSE (r.nses array) ---- */
+(function migrateClaims(){
+  const reps=DB.reps(); if(!reps) return; let changed=false;
+  reps.forEach(r=>{ if(!Array.isArray(r.nses)){ r.nses = r.nse? [r.nse] : []; changed=true; } });
+  if(changed) DB.saveReps(reps);
+})();
+/* ---------------- CONSTANTS ---------------- */
+const QUOTE_TYPES = ['Line Haul','Rigging','OOG','Super Load','OOG + LH','Rigging + OOG','Rigging + LH','RFQ'];
+const STATUSES = ['Won','Loss','Pending Feedback'];
+const PROSPECT_FREQ = ['Daily','Weekly','Monthly','Yearly','Per Project'];
+const PROSPECT_PROGRESS = ['Pending contact with POC','Call scheduled','Qualifying','Needs Assessment','Quoting','Negotiating','Turning to customer'];
+const PROG_COLORS = {'Pending contact with POC':'#94a3b8','Call scheduled':'#3b82f6','Qualifying':'#6366f1','Needs Assessment':'#8b5cf6','Quoting':'#e07a00','Negotiating':'#c77c00','Turning to customer':'#1b873f'};
+let CURRENT_PAGE = 'home';
+let IMPORT_PREVIEW = { additions:[], updates:[], duplicates:[], files:[], errors:[] };
+let IMPORT_LAST = null;
+/* ---------------- UTILITIES ---------------- */
+function uid(){ return 'q'+Date.now()+Math.random().toString(36).slice(2,6); }
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){ if(!d) return '—'; const dt=new Date(d+'T00:00:00'); return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+function daysBetween(a,b){ return Math.floor((new Date(b) - new Date(a)) / 86400000); }
+function hoursSince(dISO){ return (Date.now() - new Date(dISO+'T00:00:00').getTime())/3600000; }
+function daysSince(dISO){ return Math.floor((Date.now() - new Date(dISO+'T00:00:00').getTime())/86400000); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function esc(s){ return (s||'').toString().replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function repName(u){ const r=(DB.reps()||[]).find(x=>x.u===u); return r?r.name:(u||'Unassigned'); }
+function nseName(u){ const n=(DB.nses()||[]).find(x=>x.u===u); return n?n.name:(u||'—'); }
+function repNses(r){ return Array.isArray(r.nses)? r.nses : (r.nse?[r.nse]:[]); }
+function repsForNse(nseU){ return (DB.reps()||[]).filter(r=>repNses(r).includes(nseU)); }
+function quotesForNse(nseU){ const set=new Set(repsForNse(nseU).map(r=>r.u)); return DB.quotes().filter(q=>set.has(q.rep)); }
+function nseMetaFor(nseU){ const all=DB.nsemeta(); return all[nseU]||{}; }
+function setNseMeta(nseU,cust,patch){ const all=DB.nsemeta(); all[nseU]=all[nseU]||{}; all[nseU][cust]=Object.assign({},all[nseU][cust],patch); DB.saveNsemeta(all); }
+function prospectsFor(nseU){ const all=DB.prospects(); return all[nseU]||[]; }
+function setProspectsFor(nseU,arr){ const all=DB.prospects(); all[nseU]=arr; DB.saveProspects(all); }
+function fmtDateTime(iso){ if(!iso) return '—'; const d=new Date(iso); return d.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}); }
+function initials(n){ return (n||'?').split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(); }
+/* ===================================================================
+   EMAIL PARSER
+   =================================================================== */
+const US_STATES = {'AL':1,'AK':1,'AZ':1,'AR':1,'CA':1,'CO':1,'CT':1,'DE':1,'FL':1,'GA':1,'HI':1,'ID':1,'IL':1,'IN':1,'IA':1,'KS':1,'KY':1,'LA':1,'ME':1,'MD':1,'MA':1,'MI':1,'MN':1,'MS':1,'MO':1,'MT':1,'NE':1,'NV':1,'NH':1,'NJ':1,'NM':1,'NY':1,'NC':1,'ND':1,'OH':1,'OK':1,'OR':1,'PA':1,'RI':1,'SC':1,'SD':1,'TN':1,'TX':1,'UT':1,'VT':1,'VA':1,'WA':1,'WV':1,'WI':1,'WY':1,'DC':1};
+function parseEmail(text){
+  const out = {customerName:'',subject:'',origin:'',destination:'',dimensions:'',weight:'',volume:'',dateReceived:todayISO()};
+  if(!text || !text.trim()) return out;
+  let m = text.match(/^\s*subject\s*:\s*(.+)$/im);
+  if(m) out.subject = m[1].trim().replace(/^(re|fw|fwd)\s*:\s*/i,'').trim();
+  m = text.match(/^\s*from\s*:\s*(.+)$/im);
+  if(m){
+    let f = m[1].trim();
+    const nameMatch = f.match(/^"?([^"<@]+?)"?\s*[<(][\w.\-]+@/);
+    if(nameMatch){ out.customerName = nameMatch[1].trim(); }
+    else { const em = f.match(/([\w.\-]+)@([\w.\-]+)/);
+      if(em){ out.customerName = titleCase(em[1].replace(/[._\-]+/g,' ')); }
+      else out.customerName = f.replace(/[<>]/g,'').trim(); }
+  }
+  let cm = text.match(/^\s*company\s*:\s*(.+)$/im) || text.match(/^\s*customer\s*:\s*(.+)$/im);
+  if(cm) out.customerName = cm[1].trim();
+  m = text.match(/^\s*(?:date|sent|received)\s*:\s*(.+)$/im);
+  if(m){ const d = new Date(m[1].trim()); if(!isNaN(d)) out.dateReceived = d.toISOString().slice(0,10); }
+  out.weight = parseWeight(text);
+  out.dimensions = parseDimensions(text);
+  out.volume = parseVolume(text);
+  const lane = extractLane(text);
+  out.origin = lane.origin; out.destination = lane.destination;
+  return out;
+}
+function parseVolume(text){
+  let m;
+  if((m=text.match(/(?:qty|quantity|#\s*of\s*(?:shipments?|loads?|trucks?|units?|pieces?)|no\.?\s*of\s*(?:shipments?|loads?))\D{0,6}?(\d{1,4})/i))) return m[1];
+  if((m=text.match(/(\d{1,4})\s*(?:shipments?|loads?|truck\s*loads?|truckloads?|trailers?|units?|pieces?|pcs|skids?|containers?|moves?)\b/i))) return m[1];
+  if((m=text.match(/\(\s*x\s*(\d{1,4})\s*\)/i))) return m[1];
+  return '';
+}
+function extractLane(text){
+  const re=/([A-Z][A-Za-z.'\-]+(?:\s+[A-Z][A-Za-z.'\-]+){0,3})\s*,\s*([A-Za-z]{2})\b(?:\s(\d{5})(?!\d))?/g;
+  const locs=[]; let m;
+  while((m=re.exec(text))!==null){
+    if(US_STATES[m[2].toUpperCase()])
+      locs.push({t:m[1].trim()+', '+m[2].toUpperCase()+(m[3]?' '+m[3]:''), i:m.index});
+  }
+  if(!locs.length){
+    const z=text.match(/\b(\d{5})\b/g);
+    if(z) return {origin:z[0]||'', destination:z[1]||''};
+    return {origin:'',destination:''};
+  }
+  const ORIG=/(pick\s*-?\s*up|pick\w*\s*up|pickup|origin|ship\s*from|\bfrom\b|shipper|loading|p\/u)/ig;
+  const DEST=/(deliver\w*|destination|ship\s*to|drop\s*off|drop|consignee|receiver|d\/o|\bto\b)/ig;
+  function labelOf(loc){
+    const pre=text.slice(Math.max(0,loc.i-48), loc.i);
+    let oPos=-1,dPos=-1,mm;
+    ORIG.lastIndex=0; while((mm=ORIG.exec(pre))!==null) oPos=mm.index;
+    DEST.lastIndex=0; while((mm=DEST.exec(pre))!==null) dPos=mm.index;
+    if(oPos<0 && dPos<0) return '';
+    return dPos>oPos ? 'dest' : 'orig';
+  }
+  const labeled=locs.map(l=>({...l,lab:labelOf(l)}));
+  let origin='',destination='';
+  const o=labeled.find(l=>l.lab==='orig'); if(o) origin=o.t;
+  const d=labeled.find(l=>l.lab==='dest' && l.t!==origin); if(d) destination=d.t;
+  if(!origin){ const f=labeled.find(l=>l.t!==destination); if(f) origin=f.t; }
+  if(!destination){ const f=labeled.find(l=>l.t!==origin); if(f) destination=f.t; }
+  return {origin,destination};
+}
+function titleCase(s){ return s.replace(/\w\S*/g,t=>t[0].toUpperCase()+t.slice(1).toLowerCase()); }
+function parseWeight(text){
+  const num=s=>parseFloat(s.replace(/,/g,''));
+  let m;
+  if((m=text.match(/([\d,]+(?:\.\d+)?)\s*(?:lbs?|pounds?)\b/i)))          return Math.round(num(m[1]))+' lbs';
+  if((m=text.match(/([\d,]+(?:\.\d+)?)\s*#/)))                            return Math.round(num(m[1]))+' lbs';
+  if((m=text.match(/([\d,]+(?:\.\d+)?)\s*(?:kgs?|kilo(?:gram)?s?)\b/i)))    return Math.round(num(m[1])*2.20462)+' lbs';
+  if((m=text.match(/([\d,]+(?:\.\d+)?)\s*(?:metric\s*tons?|tonnes?|\bmt\b)\b/i))) return Math.round(num(m[1])*2204.62)+' lbs';
+  if((m=text.match(/([\d,]+(?:\.\d+)?)\s*(?:short\s*tons?|tons?|\bt\b)\b/i)))return Math.round(num(m[1])*2000)+' lbs';
+  if((m=text.match(/(?:weight|weighs?|gross\s*weight|gvw|gw)\D{0,12}?([\d,]{3,}(?:\.\d+)?)/i))) return Math.round(num(m[1]))+' lbs';
+  return '';
+}
+const UNIT_RE = "(millimet(?:er|re)s?|mm|centimet(?:er|re)s?|cm|meters?|metres?|ft\\.?|feet|foot|inch(?:es)?|in\\.?|['\u2032\"\u2033]|m)";
+function unitToInches(v,u){
+  if(v==null||isNaN(v)) return null;
+  if(!u) return v*12;
+  u=u.toLowerCase().replace(/\.$/,'').trim();
+  if(u==='"'||u==='\u2033'||u==='in'||u.startsWith('inch'))  return v;
+  if(u==="'"||u==="''"||u==='\u2032'||u==='ft'||u==='feet'||u==='foot') return v*12;
+  if(u==='mm'||u.startsWith('milli'))                        return v*0.0393700787;
+  if(u==='cm'||u.startsWith('centi'))                        return v*0.393700787;
+  if(u==='m'||u==='meter'||u==='meters'||u==='metre'||u==='metres') return v*39.3700787;
+  return v*12;
+}
+function inchesToFtIn(inches){
+  if(inches==null||isNaN(inches)) return null;
+  let ft=Math.floor(inches/12), inch=Math.round(inches-ft*12);
+  if(inch===12){ ft++; inch=0; }
+  return ft+"'"+inch+'"';
+}
+function parseDimToken(tok, glob){
+  tok=(tok||'').trim(); if(!tok) return null;
+  let m;
+  if((m=tok.match(/^(\d+(?:\.\d+)?)\s*['\u2032]\s*(\d+(?:\.\d+)?)\s*["\u2033]?$/)))
+      return parseFloat(m[1])*12 + parseFloat(m[2]);
+  if((m=tok.match(/^(\d+(?:\.\d+)?)\s*['\u2032]$/)))  return parseFloat(m[1])*12;
+  if((m=tok.match(/^(\d+(?:\.\d+)?)\s*["\u2033]$/)))  return parseFloat(m[1]);
+  if((m=tok.match(/^(\d+(?:\.\d+)?)\s*([a-zA-Z]+)?\.?$/)))
+      return unitToInches(parseFloat(m[1]), (m[2]||glob||'')||null);
+  return null;
+}
+function parseDimensions(text){
+  let t=text.replace(/[\u00d7*]/g,'x').replace(/\s+by\s+/gi,' x ').replace(/(\d)\s*X\s*(\d)/g,'$1 x $2');
+  const P="(\\d+(?:\\.\\d+)?(?:\\s*['\u2032]\\s*\\d+(?:\\.\\d+)?\\s*[\"\u2033]?)?\\s*"+UNIT_RE+"?)";
+  const SEP="\\s*x\\s*";
+  const GLOB="(?:\\s*\\(?\\s*"+UNIT_RE+"\\s*\\)?)?";
+  const re=new RegExp(P+SEP+P+"(?:"+SEP+P+")?"+GLOB,"i");
+  const m=t.match(re);
+  if(m){
+    const glob=m[7];
+    const toks=[m[1],m[3],m[5]].filter(Boolean);
+    const parts=toks.map(tk=>inchesToFtIn(parseDimToken(tk,glob))).filter(Boolean);
+    if(parts.length>=2) return parts.join(' x ');
+  }
+  const lwh=t.match(new RegExp("\\bL\\b\\s*:?\\s*(\\d+(?:\\.\\d+)?)\\s*"+UNIT_RE+"?[\\s\\S]{0,20}?\\bW\\b\\s*:?\\s*(\\d+(?:\\.\\d+)?)\\s*"+UNIT_RE+"?[\\s\\S]{0,20}?\\bH\\b\\s*:?\\s*(\\d+(?:\\.\\d+)?)\\s*"+UNIT_RE+"?","i"));
+  if(lwh){
+    const L=unitToInches(parseFloat(lwh[1]),lwh[2]),W=unitToInches(parseFloat(lwh[3]),lwh[4]),H=unitToInches(parseFloat(lwh[5]),lwh[6]);
+    const p=[L,W,H].map(inchesToFtIn).filter(Boolean);
+    if(p.length>=2) return p.join(' x ');
+  }
+  const grab=(words)=>{
+    let a=t.match(new RegExp("(\\d+(?:\\.\\d+)?)\\s*"+UNIT_RE+"?\\s*(?:"+words+")","i"));
+    if(a) return unitToInches(parseFloat(a[1]),a[2]);
+    let b=t.match(new RegExp("(?:"+words+")\\D{0,6}?(\\d+(?:\\.\\d+)?)\\s*"+UNIT_RE+"?","i"));
+    if(b) return unitToInches(parseFloat(b[1]),b[2]);
+    return null;
+  };
+  const L=grab('long|length'),W=grab('wide|width'),H=grab('high|tall|height');
+  const parts=[L!=null&&('L '+inchesToFtIn(L)),W!=null&&('W '+inchesToFtIn(W)),H!=null&&('H '+inchesToFtIn(H))].filter(Boolean);
+  return parts.length? parts.join(' x '):'';
+}
+/* ===================================================================
+   METRICS
+   =================================================================== */
+function inPeriod(dateISO, period){
+  if(!dateISO) return false;
+  const d=new Date(dateISO+'T00:00:00'), now=new Date();
+  const y=d.getFullYear();
+  if(period==='overall') return true;
+  if(period.startsWith('year:')) return y===parseInt(period.split(':')[1]);
+  if(period==='day'){ return d.toDateString()===now.toDateString(); }
+  if(period==='week'){ const s=new Date(now); s.setDate(now.getDate()-now.getDay()); s.setHours(0,0,0,0);
+    const e=new Date(s); e.setDate(s.getDate()+7); return d>=s && d<e; }
+  if(period==='month'){ return y===now.getFullYear() && d.getMonth()===now.getMonth(); }
+  if(period.startsWith('Q')){ const q=parseInt(period[1]); const mo=d.getMonth();
+    const qs={1:[0,2],2:[3,5],3:[6,8],4:[9,11]}[q]; return y===now.getFullYear() && mo>=qs[0] && mo<=qs[1]; }
+  return true;
+}
+function availableYears(){
+  const ys=new Set(); DB.quotes().forEach(q=>{ if(q.dateReceived) ys.add(new Date(q.dateReceived).getFullYear()); });
+  ys.add(new Date().getFullYear());
+  return [...ys].sort((a,b)=>b-a);
+}
+function vol(q){ const n=parseInt(q.volume); return (isNaN(n)||n<1)?1:n; }
+function metrics(list){
+  const won=list.filter(q=>q.status==='Won').length;
+  const loss=list.filter(q=>q.status==='Loss').length;
+  const pending=list.filter(q=>q.status==='Pending Feedback').length;
+  const total=list.length;
+  const shipments=list.reduce((a,q)=>a+vol(q),0);
+  const winPct = total? Math.round((won/total)*100) : 0;
+  const decidedPct = (won+loss)? Math.round((won/(won+loss))*100) : 0;
+  return {total,won,loss,pending,winPct,decidedPct,shipments};
+}
+function needToSend(list, dayThreshold){
+  return list.filter(q=> !q.dateSent && q.dateReceived && hoursSince(q.dateReceived) > dayThreshold*24);
+}
+function needFollowUp(list, dayThreshold){
+  return list.filter(q=> !q.followUpDate && q.status==='Pending Feedback' &&
+    (q.dateSent? daysSince(q.dateSent) : daysSince(q.dateReceived)) > dayThreshold);
+}
+/* ===================================================================
+   SIDEBAR + ROUTER
+   =================================================================== */
+function buildSidebar(){
+  let h='';
+  h+='<div class="nav-section">Overview</div>';
+  h+=navBtn('home','🏠','Home');
+  h+='<div class="nav-section">Quoting</div>';
+  h+=navBtn('quoting','📥','New Quote / Log');
+  h+=navBtn('dashboard','📊','Rep Dashboards');
+  h+=navBtn('team','👥','Team Dashboard');
+  h+='<div class="nav-section">NSE Tools</div>';
+  h+=navBtn('nsedash','🎯','NSE Dashboards');
+  h+=navBtn('prospects','🧲','Prospect Opportunities');
+  h+=navBtn('customers','🏢','Customer Opportunities');
+  h+='<div class="nav-section">Data</div>';
+  h+=navBtn('importcenter','📂','Import Center');
+  h+='<div class="nav-section">Setup</div>';
+  h+=navBtn('reps','⚙️','Manage Reps');
+  document.getElementById('sidebar').innerHTML=h;
+}
+function navBtn(id,ic,label){
+  return `<button class="nav-item ${CURRENT_PAGE===id?'active':''}" onclick="go('${id}')"><span class="ic">${ic}</span>${label}</button>`;
+}
+function go(page){ CURRENT_PAGE=page; buildSidebar(); route(); window.scrollTo(0,0); }
+function route(){
+  const main=document.getElementById('main');
+  switch(CURRENT_PAGE){
+    case 'home':      main.innerHTML=pageHome(); break;
+    case 'quoting':   main.innerHTML=pageQuoting(); break;
+    case 'dashboard': main.innerHTML=pageDashboard(); break;
+    case 'team':      main.innerHTML=pageTeam(); break;
+    case 'nsedash':   main.innerHTML=pageNseDash(); break;
+    case 'prospects': main.innerHTML=pageProspects(); break;
+    case 'customers': main.innerHTML=pageCustomers(); break;
+    case 'reps':      main.innerHTML=pageReps(); break;
+    case 'importcenter': main.innerHTML=pageImportCenter(); break;
+    default:          main.innerHTML=pageHome();
+  }
+}
+/* ===================================================================
+   PAGE: HOME
+   =================================================================== */
+let HOME_FILTER='overall';
+function pageHome(){
+  const all=DB.quotes();
+  const filtered=all.filter(q=>inPeriod(q.dateReceived,HOME_FILTER));
+  const m=metrics(filtered);
+  const send=needToSend(all,2);
+  const follow=all.filter(q=>q.status==='Pending Feedback' && !q.followUpDate &&
+    (q.dateSent?daysSince(q.dateSent):daysSince(q.dateReceived))>14);
+  const reps=DB.reps()||[];
+  return `
+  <div class="page-title">🏠 Home</div>
+  <div class="page-sub">Company-wide view of every quote across all ${reps.length} reps. Live as of ${fmtDate(todayISO())}.</div>
+  ${filterBar('HOME_FILTER','pageHomeRefresh')}
+  <div class="kpi-grid">
+    ${kpi('Total Quotes',m.total,'b-blue')}
+    ${kpi('Total Shipments',m.shipments,'b-navy','sum of volume')}
+    ${kpi('Won',m.won,'b-green')}
+    ${kpi('Lost',m.loss,'b-red')}
+    ${kpi('Pending Feedback',m.pending,'b-amber')}
+    ${kpi('Win %',m.winPct+'%','b-orange','of decided: '+m.decidedPct+'%')}
+  </div>
+  ${alertSection('🚨 Quotes That Need To Be Sent',
+      'Received over 2 days ago with no "Date Sent". Enter a sent date to clear it.',
+      send,'send','danger')}
+  ${alertSection('🔔 Quotes That Need Follow-Up',
+      'Pending Feedback with no follow-up date, older than 14 days. Enter a follow-up date to clear it.',
+      follow,'follow','warn')}
+  <div class="card">
+    <div class="card-head"><h3>Rep Snapshot</h3><button class="rowbtn" onclick="go('team')">Full Team Dashboard →</button></div>
+    ${repSnapshot(HOME_FILTER)}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>All Recent Quotes</h3><button class="btn btn-primary" style="width:auto" onclick="go('quoting')">＋ New Quote</button></div>
+    ${quotesTable(all.slice().sort((a,b)=>(b.dateReceived||'').localeCompare(a.dateReceived||'')).slice(0,15), true, true)}
+  </div>`;
+}
+function pageHomeRefresh(){ route(); }
+function repSnapshot(period){
+  const reps=DB.reps()||[];
+  if(!reps.length) return `<div class="empty">No reps yet. Add them under Manage Reps.</div>`;
+  const rows=reps.map(r=>{
+    const list=DB.quotes().filter(q=>q.rep===r.u && inPeriod(q.dateReceived,period));
+    const mm=metrics(list);
+    const s=needToSend(DB.quotes().filter(q=>q.rep===r.u),2).length;
+    const f=DB.quotes().filter(q=>q.rep===r.u && q.status==='Pending Feedback' && !q.followUpDate &&
+      (q.dateSent?daysSince(q.dateSent):daysSince(q.dateReceived))>14).length;
+    return `<tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>${mm.total}</td><td>${mm.shipments}</td>
+      <td style="color:var(--green);font-weight:700">${mm.won}</td>
+      <td style="color:var(--red);font-weight:700">${mm.loss}</td>
+      <td style="color:var(--amber);font-weight:700">${mm.pending}</td>
+      <td><strong>${mm.winPct}%</strong></td>
+      <td>${s?`<span class="age-badge">${s}</span>`:'—'}</td>
+      <td>${f?`<span class="age-badge warn">${f}</span>`:'—'}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Rep</th><th>Quotes</th><th>Shipments</th><th>Won</th><th>Lost</th><th>Pending</th><th>Win %</th><th>To Send 2d+</th><th>Follow 14d+</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function filterBar(varName,cb){
+  const opts=[['overall','Overall'],['day','Today'],['week','This Week'],['month','This Month'],
+    ['Q1','Q1'],['Q2','Q2'],['Q3','Q3'],['Q4','Q4']];
+  availableYears().forEach(y=>opts.push(['year:'+y, String(y)]));
+  const cur=eval(varName);
+  return `<div class="filterbar">`+opts.map(([v,l])=>
+    `<button class="chip ${cur===v?'active':''}" onclick="${varName}='${v}';${cb}()">${l}</button>`).join('')+`</div>`;
+}
+function kpi(lbl,val,cls,sub){
+  return `<div class="kpi ${cls}"><div class="bar"></div><div class="lbl">${lbl}</div><div class="val">${val}</div>${sub?`<div class="sub">${sub}</div>`:''}</div>`;
+}
+function statusPill(s){ const c=s==='Won'?'won':s==='Loss'?'loss':'pending'; return `<span class="pill ${c}">${s}</span>`; }
+function alertSection(title,sub,list,kind,style){
+  if(!list.length) return `<div class="alert-box ${style}" style="opacity:.65"><h4>${title}</h4><div class="a-sub">${sub}</div><div style="color:var(--green);font-weight:600;font-size:13px">✓ All clear — nothing needs attention.</div></div>`;
+  const rows=list.sort((a,b)=>(a.dateReceived||'').localeCompare(b.dateReceived||'')).map(q=>{
+    const age = kind==='send'? Math.floor(hoursSince(q.dateReceived)/24) : (q.dateSent?daysSince(q.dateSent):daysSince(q.dateReceived));
+    const badge = `<span class="age-badge ${style==='warn'?'warn':''}">${age}d old</span>`;
+    const fix = kind==='send'
+      ? `<input type="date" class="mini-input" value="${q.dateSent||''}" onchange="updateField('${q.id}','dateSent',this.value)">`
+      : `<input type="date" class="mini-input" value="${q.followUpDate||''}" onchange="updateField('${q.id}','followUpDate',this.value)">`;
+    return `<tr>
+      <td><strong>${esc(q.customerName)}</strong></td>
+      <td>${esc(repName(q.rep))}</td>
+      <td><span class="pill type">${esc(q.quoteType)}</span></td>
+      <td><span class="pill vol">×${vol(q)}</span></td>
+      <td>${fmtDate(q.dateReceived)}</td>
+      <td>${badge}</td>
+      <td>${kind==='send'?'Set Date Sent:':'Set Follow-up:'}</td>
+      <td>${fix}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="alert-box ${style}">
+    <h4>${title} <span class="age-badge" style="background:${style==='danger'?'var(--red)':'var(--amber)'}">${list.length}</span></h4>
+    <div class="a-sub">${sub}</div>
+    <div class="table-wrap" style="border:none"><table style="min-width:720px">
+      <thead><tr><th>Customer</th><th>Rep</th><th>Type</th><th>Vol</th><th>Received</th><th>Age</th><th></th><th>Action</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
+  </div>`;
+}
+/* ===================================================================
+   PAGE: NEW QUOTE / LOG
+   =================================================================== */
+let PARSED=null;
+function repOptions(sel){
+  return (DB.reps()||[]).map(r=>`<option value="${r.u}" ${sel===r.u?'selected':''}>${esc(r.name)}</option>`).join('');
+}
+function repOffices(repU){ const r=(DB.reps()||[]).find(x=>x.u===repU); return (r&&Array.isArray(r.offices))?r.offices:[]; }
+function allOffices(){ const s=new Set(); (DB.reps()||[]).forEach(r=>(r.offices||[]).forEach(o=>s.add(o))); return [...s].sort((a,b)=>a.localeCompare(b)); }
+function officeOptions(repU, sel){
+  let list=repOffices(repU);
+  if(!list.length) list=allOffices();
+  if(sel && !list.includes(sel)) list=[sel,...list];
+  const opts=[`<option value="">— Select office —</option>`]
+    .concat(list.map(o=>`<option value="${esc(o)}" ${sel===o?'selected':''}>${esc(o)}</option>`));
+  return opts.join('');
+}
+function refreshOfficeOptions(){
+  const el=document.getElementById('fOffice'); if(!el) return;
+  el.innerHTML=officeOptions(val('fRep'), val('fOffice'));
+}
+function pageQuoting(){
+  const list=DB.quotes().slice().sort((a,b)=>(b.dateReceived||'').localeCompare(a.dateReceived||''));
+  return `
+  <div class="page-title">📥 New Quote / Log</div>
+  <div class="page-sub">Paste a customer email to auto-generate the quote, or enter it manually. Assign it to a rep and set the volume (number of shipments in the quote/RFQ).</div>
+  <div class="card">
+    <div class="card-head"><h3>New Quote</h3></div>
+    <div class="parse-grid">
+      <div>
+        <label>Paste customer email</label>
+        <textarea id="emailIn" class="email-in" placeholder="Paste the full email here (include From:, Subject:, and the body with pickup / delivery locations, dimensions, weight, and quantity)..."></textarea>
+        <div class="parse-actions">
+          <button class="btn btn-primary" style="width:auto" onclick="runParse()">⚡ Auto-Generate from Email</button>
+          <button class="btn btn-ghost" style="width:auto" onclick="clearForm()">Clear</button>
+        </div>
+      </div>
+      <div>
+        <label>Quote details (review &amp; complete)</label>
+        <div class="form-row">
+          <div class="field-c"><label>Rep</label><select id="fRep" onchange="refreshOfficeOptions()">${repOptions()}</select></div>
+          <div class="field-c"><label>Office</label><select id="fOffice">${officeOptions((DB.reps()[0]||{}).u,'')}</select></div>
+        </div>
+        <div class="form-row">
+          <div class="field-c"><label>Customer Name</label><input id="fCustomer"><div class="detected" id="dCustomer"></div></div>
+          <div class="field-c"><label>Email Subject</label><input id="fSubject"><div class="detected" id="dSubject"></div></div>
+        </div>
+        <div class="form-row">
+          <div class="field-c"><label>Origin (Pickup)</label><input id="fOrigin"><div class="detected" id="dOrigin"></div></div>
+          <div class="field-c"><label>Destination (Delivery)</label><input id="fDest"><div class="detected" id="dDest"></div></div>
+        </div>
+        <div class="form-row three">
+          <div class="field-c"><label>Dimensions</label><input id="fDims" placeholder="L x W x H"><div class="detected" id="dDims"></div></div>
+          <div class="field-c"><label>Weight</label><input id="fWeight"><div class="detected" id="dWeight"></div></div>
+          <div class="field-c"><label>Volume (# shipments)</label><input id="fVolume" type="number" min="1" value="1"><div class="detected" id="dVolume"></div></div>
+        </div>
+        <div class="form-row">
+          <div class="field-c"><label>Date Received</label><input id="fReceived" type="date" value="${todayISO()}"></div>
+          <div class="field-c"><label>Date Sent</label><input id="fSent" type="date"></div>
+        </div>
+        <div class="form-row">
+          <div class="field-c"><label>Quote Type</label><select id="fType">${QUOTE_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></div>
+          <div class="field-c"><label>Status</label><select id="fStatus">${STATUSES.map(s=>`<option ${s==='Pending Feedback'?'selected':''}>${s}</option>`).join('')}</select></div>
+        </div>
+        <div class="form-row one">
+          <div class="field-c"><label>Follow-up Date</label><input id="fFollow" type="date"></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveQuote()">＋ Save Quote</button>
+      </div>
+    </div>
+  </div>
+  ${quotesTable(list, true, true)}
+  `;
+}
+function runParse(){
+  const txt=document.getElementById('emailIn').value;
+  PARSED=parseEmail(txt);
+  setVal('fCustomer',PARSED.customerName,'dCustomer');
+  setVal('fSubject',PARSED.subject,'dSubject');
+  setVal('fOrigin',PARSED.origin,'dOrigin');
+  setVal('fDest',PARSED.destination,'dDest');
+  setVal('fDims',PARSED.dimensions,'dDims');
+  setVal('fWeight',PARSED.weight,'dWeight');
+  if(PARSED.volume){ document.getElementById('fVolume').value=PARSED.volume; document.getElementById('dVolume').textContent='✓ detected'; }
+  if(PARSED.dateReceived) document.getElementById('fReceived').value=PARSED.dateReceived;
+  const hits=[PARSED.customerName,PARSED.subject,PARSED.origin,PARSED.destination,PARSED.dimensions,PARSED.weight,PARSED.volume].filter(Boolean).length;
+  toast(hits+' field(s) auto-detected — review & save');
+}
+function setVal(id,val,detId){
+  const el=document.getElementById(id); if(!el) return; el.value=val||'';
+  const d=document.getElementById(detId); if(d) d.textContent = val? '✓ detected':'';
+}
+function clearForm(){ ['emailIn','fCustomer','fSubject','fOrigin','fDest','fDims','fWeight','fSent','fFollow'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  const v=document.getElementById('fVolume'); if(v)v.value=1;
+  document.getElementById('fReceived').value=todayISO();
+  const of=document.getElementById('fOffice'); if(of) of.value='';
+  document.querySelectorAll('.detected').forEach(d=>d.textContent=''); PARSED=null; }
+function val(id){ const e=document.getElementById(id); return e? e.value.trim():''; }
+function saveQuote(){
+  const q={
+    id:uid(), rep:val('fRep'), office:val('fOffice'),
+    customerName:val('fCustomer')||'(Unnamed)', subject:val('fSubject'),
+    origin:val('fOrigin'), destination:val('fDest'),
+    dimensions:val('fDims'), weight:val('fWeight'),
+    volume:val('fVolume')||'1',
+    dateReceived:val('fReceived')||todayISO(), dateSent:val('fSent'),
+    quoteType:val('fType'), status:val('fStatus'), followUpDate:val('fFollow')
+  };
+  const all=DB.quotes(); all.push(q); DB.saveQuotes(all);
+  clearForm(); route(); toast('Quote saved');
+}
+/* ===================================================================
+   REUSABLE: QUOTES TABLE
+   =================================================================== */
+function quotesTable(list, editable, showRep){
+  if(!list.length) return `<div class="card"><div class="empty">No quotes yet. Add one from New Quote.</div></div>`;
+  const rows=list.map(q=>{
+    const lane=(q.origin||q.destination)? `${esc(q.origin||'?')} → ${esc(q.destination||'?')}`:'—';
+    const repCell = showRep? (editable
+        ? `<td><select class="mini-input" onchange="updateField('${q.id}','rep',this.value)">${repOptions(q.rep)}</select></td>`
+        : `<td>${esc(repName(q.rep))}</td>`):'';
+    const officeCell = editable
+        ? `<td><select class="mini-input" style="min-width:120px" onchange="updateField('${q.id}','office',this.value)">${officeOptions(q.rep, q.office||'')}</select></td>`
+        : `<td>${q.office?esc(q.office):'—'}</td>`;
+    return `<tr>
+      ${repCell}
+      ${officeCell}
+      <td><strong>${esc(q.customerName)}</strong><div style="font-size:11px;color:var(--muted)">${esc(q.subject||'')}</div></td>
+      <td>${lane}</td>
+      <td>${esc(q.dimensions||'—')}<div style="font-size:11px;color:var(--muted)">${esc(q.weight||'')}</div></td>
+      ${editable?`<td><input type="number" min="1" class="mini-num" value="${vol(q)}" onchange="updateField('${q.id}','volume',this.value)"></td>`:`<td><span class="pill vol">×${vol(q)}</span></td>`}
+      <td><span class="pill type">${esc(q.quoteType)}</span></td>
+      <td>${fmtDate(q.dateReceived)}</td>
+      ${editable?`<td><input type="date" class="mini-input" value="${q.dateSent||''}" onchange="updateField('${q.id}','dateSent',this.value)"></td>`:`<td>${fmtDate(q.dateSent)}</td>`}
+      ${editable?`<td><select class="mini-input" onchange="updateField('${q.id}','status',this.value)">${STATUSES.map(s=>`<option ${s===q.status?'selected':''}>${s}</option>`).join('')}</select></td>`:`<td>${statusPill(q.status)}</td>`}
+      ${editable?`<td><input type="date" class="mini-input" value="${q.followUpDate||''}" onchange="updateField('${q.id}','followUpDate',this.value)"></td>`:`<td>${fmtDate(q.followUpDate)}</td>`}
+      ${editable?`<td style="white-space:nowrap"><button class="rowbtn del" onclick="deleteQuote('${q.id}')">Delete</button></td>`:''}
+    </tr>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="card-head"><h3>Quote Log <span style="color:var(--muted);font-weight:500;font-size:13px">(${list.length})</span></h3></div>
+    <div class="table-wrap"><table>
+      <thead><tr>
+        ${showRep?'<th>Rep</th>':''}
+        <th>Office</th><th>Customer / Subject</th><th>Lane</th><th>Dims / Weight</th><th>Vol</th><th>Type</th>
+        <th>Received</th><th>Sent</th><th>Status</th><th>Follow-up</th>${editable?'<th></th>':''}
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+  </div>`;
+}
+function updateField(id,field,value){
+  const all=DB.quotes(); const q=all.find(x=>x.id===id); if(!q)return; q[field]=value; DB.saveQuotes(all);
+  route(); toast('Updated');
+}
+function deleteQuote(id){
+  if(!confirm('Delete this quote? This cannot be undone.'))return;
+  DB.saveQuotes(DB.quotes().filter(x=>x.id!==id)); route(); toast('Quote deleted');
+}
+/* ===================================================================
+   PAGE: REP DASHBOARDS
+   =================================================================== */
+let DASH_FILTER='overall', DASH_REP=null;
+function pageDashboard(){
+  const reps=DB.reps()||[];
+  if(!reps.length) return `<div class="page-title">📊 Rep Dashboards</div><div class="card"><div class="empty">No reps yet — add them under Manage Reps.</div></div>`;
+  if(!DASH_REP || !reps.find(r=>r.u===DASH_REP)) DASH_REP=reps[0].u;
+  const all=DB.quotes().filter(q=>q.rep===DASH_REP);
+  const filtered=all.filter(q=>inPeriod(q.dateReceived,DASH_FILTER));
+  const m=metrics(filtered);
+  const send24=needToSend(all,1);
+  const follow7=needFollowUp(all,7);
+  const repSel=`<select style="max-width:280px" onchange="DASH_REP=this.value;route()">${reps.map(r=>`<option value="${r.u}" ${DASH_REP===r.u?'selected':''}>${esc(r.name)}</option>`).join('')}</select>`;
+  return `
+  <div class="page-title">📊 Rep Dashboards</div>
+  <div class="page-sub">Individual performance and action items. Pick a rep to view.</div>
+  <div class="card" style="padding:16px 20px"><label>Viewing Rep</label>${repSel}</div>
+  ${filterBar('DASH_FILTER','pageDashRefresh')}
+  <div class="kpi-grid">
+    ${kpi('Quotes Received',m.total,'b-blue')}
+    ${kpi('Total Shipments',m.shipments,'b-navy','sum of volume')}
+    ${kpi('Quotes Won',m.won,'b-green')}
+    ${kpi('Quotes Lost',m.loss,'b-red')}
+    ${kpi('Pending Feedback',m.pending,'b-amber')}
+    ${kpi('Win % (Won / Total)',m.winPct+'%','b-orange','of decided: '+m.decidedPct+'%')}
+  </div>
+  ${alertSection('⏰ Quotes Waiting to be Sent (24h+)',
+      'Received over 24 hours ago with no "Date Sent". Add a sent date to clear.',
+      send24,'send','warn')}
+  ${alertSection('🔔 Quotes Needing Follow-Up (7d+)',
+      'Pending feedback with no follow-up date, older than 7 days. Add a follow-up date to clear.',
+      follow7,'follow','danger')}
+  ${quotesTable(all.sort((a,b)=>(b.dateReceived||'').localeCompare(a.dateReceived||'')), true, false)}
+  `;
+}
+function pageDashRefresh(){ route(); }
+/* ===================================================================
+   PAGE: TEAM DASHBOARD
+   =================================================================== */
+let TEAM_FILTER='overall';
+function pageTeam(){
+  const reps=DB.reps()||[];
+  const all=DB.quotes();
+  const filtered=all.filter(q=>inPeriod(q.dateReceived,TEAM_FILTER));
+  const m=metrics(filtered);
+  const rows=reps.map(r=>{
+    const list=DB.quotes().filter(q=>q.rep===r.u && inPeriod(q.dateReceived,TEAM_FILTER));
+    const mm=metrics(list);
+    const s=needToSend(DB.quotes().filter(q=>q.rep===r.u),2).length;
+    const f=DB.quotes().filter(q=>q.rep===r.u && q.status==='Pending Feedback' && !q.followUpDate &&
+      (q.dateSent?daysSince(q.dateSent):daysSince(q.dateReceived))>14).length;
+    return `<tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>${mm.total}</td><td>${mm.shipments}</td>
+      <td style="color:var(--green);font-weight:700">${mm.won}</td>
+      <td style="color:var(--red);font-weight:700">${mm.loss}</td>
+      <td style="color:var(--amber);font-weight:700">${mm.pending}</td>
+      <td><strong>${mm.winPct}%</strong></td>
+      <td>${s?`<span class="age-badge">${s}</span>`:'—'}</td>
+      <td>${f?`<span class="age-badge warn">${f}</span>`:'—'}</td>
+      <td><button class="rowbtn" onclick="DASH_REP='${r.u}';go('dashboard')">View →</button></td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="page-title">👥 Team Dashboard</div>
+  <div class="page-sub">Rolled-up performance across all ${reps.length} reps.</div>
+  ${filterBar('TEAM_FILTER','pageTeamRefresh')}
+  <div class="kpi-grid">
+    ${kpi('Team Quotes',m.total,'b-blue')}
+    ${kpi('Team Shipments',m.shipments,'b-navy')}
+    ${kpi('Won',m.won,'b-green')}
+    ${kpi('Lost',m.loss,'b-red')}
+    ${kpi('Pending',m.pending,'b-amber')}
+    ${kpi('Team Win %',m.winPct+'%','b-orange')}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Rep Leaderboard</h3></div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Rep</th><th>Quotes</th><th>Shipments</th><th>Won</th><th>Lost</th><th>Pending</th><th>Win %</th><th>Send 2d+</th><th>Follow 14d+</th><th></th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="10" class="empty">No reps yet.</td></tr>'}</tbody>
+    </table></div>
+  </div>`;
+}
+function pageTeamRefresh(){ route(); }
+/* ===================================================================
+   PAGE: NSE DASHBOARDS
+   =================================================================== */
+let NSE_SEL=null, NSE_FILTER='overall', NSE_OPP_SORT='fav';
+function pageNseDash(){
+  const nses=DB.nses()||[];
+  if(!nses.length) return `<div class="page-title">🎯 NSE Dashboards</div><div class="card"><div class="empty">No NSEs yet. Add one under Manage Reps → NSE Roster, then Claim reps for them.</div></div>`;
+  if(!NSE_SEL || !nses.find(n=>n.u===NSE_SEL)) NSE_SEL=nses[0].u;
+  const myReps=repsForNse(NSE_SEL);
+  const allMine=quotesForNse(NSE_SEL);
+  const filtered=allMine.filter(q=>inPeriod(q.dateReceived,NSE_FILTER));
+  const m=metrics(filtered);
+  const send=needToSend(allMine,2);
+  const follow=allMine.filter(q=>q.status==='Pending Feedback' && !q.followUpDate &&
+    (q.dateSent?daysSince(q.dateSent):daysSince(q.dateReceived))>14);
+  const nseSel=`<select style="max-width:300px" onchange="NSE_SEL=this.value;route()">${nses.map(n=>`<option value="${n.u}" ${NSE_SEL===n.u?'selected':''}>${esc(n.name)}</option>`).join('')}</select>`;
+  const repChips = myReps.length
+    ? myReps.map(r=>`<span class="tag">${esc(r.name)}</span>`).join('')
+    : `<span style="color:var(--muted);font-size:13px">No reps claimed yet — go to <span style="color:var(--accent2);font-weight:600;cursor:pointer" onclick="go('reps')">Manage Reps</span> to claim reps for this NSE.</span>`;
+  return `
+  <div class="page-title">🎯 NSE Dashboards</div>
+  <div class="page-sub">A personal command center for each NSE — rolls up every quote from the reps they've claimed.</div>
+  <div class="card" style="padding:16px 20px">
+    <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start">
+      <div><label>Viewing NSE</label>${nseSel}</div>
+      <div style="flex:1;min-width:260px"><label>Claimed Reps (${myReps.length})</label><div style="padding-top:4px">${repChips}</div></div>
+    </div>
+  </div>
+  ${filterBar('NSE_FILTER','pageNseRefresh')}
+  <div class="kpi-grid">
+    ${kpi('Total Quotes',m.total,'b-blue')}
+    ${kpi('Total Shipments',m.shipments,'b-navy','sum of volume')}
+    ${kpi('Won',m.won,'b-green')}
+    ${kpi('Lost',m.loss,'b-red')}
+    ${kpi('Pending Feedback',m.pending,'b-amber')}
+    ${kpi('Win %',m.winPct+'%','b-orange','of decided: '+m.decidedPct+'%')}
+  </div>
+  ${alertSection('🚨 Quotes That Need To Be Sent',
+      'From your reps — received over 2 days ago with no "Date Sent". Enter a sent date to clear it.',
+      send,'send','danger')}
+  ${alertSection('🔔 Quotes That Need Follow-Up',
+      'From your reps — Pending Feedback with no follow-up date, older than 14 days. Enter a follow-up date to clear it.',
+      follow,'follow','warn')}
+  <div class="card">
+    <div class="card-head"><h3>My Reps Snapshot</h3><button class="rowbtn" onclick="go('team')">Full Team Dashboard →</button></div>
+    ${nseRepSnapshot(NSE_SEL,NSE_FILTER)}
+  </div>
+  ${nseOpportunityBoard(NSE_SEL)}
+  <div class="card">
+    <div class="card-head"><h3>My Reps — Quote Log</h3></div>
+    ${quotesTable(allMine.slice().sort((a,b)=>(b.dateReceived||'').localeCompare(a.dateReceived||'')), true, true)}
+  </div>`;
+}
+function pageNseRefresh(){ route(); }
+function nseRepSnapshot(nseU,period){
+  const reps=repsForNse(nseU);
+  if(!reps.length) return `<div class="empty">No reps claimed for this NSE yet.</div>`;
+  const rows=reps.map(r=>{
+    const list=DB.quotes().filter(q=>q.rep===r.u && inPeriod(q.dateReceived,period));
+    const mm=metrics(list);
+    const s=needToSend(DB.quotes().filter(q=>q.rep===r.u),2).length;
+    const f=DB.quotes().filter(q=>q.rep===r.u && q.status==='Pending Feedback' && !q.followUpDate &&
+      (q.dateSent?daysSince(q.dateSent):daysSince(q.dateReceived))>14).length;
+    return `<tr>
+      <td><strong>${esc(r.name)}</strong></td>
+      <td>${mm.total}</td><td>${mm.shipments}</td>
+      <td style="color:var(--green);font-weight:700">${mm.won}</td>
+      <td style="color:var(--red);font-weight:700">${mm.loss}</td>
+      <td style="color:var(--amber);font-weight:700">${mm.pending}</td>
+      <td><strong>${mm.winPct}%</strong></td>
+      <td>${s?`<span class="age-badge">${s}</span>`:'—'}</td>
+      <td>${f?`<span class="age-badge warn">${f}</span>`:'—'}</td>
+      <td><button class="rowbtn" onclick="DASH_REP='${r.u}';go('dashboard')">View →</button></td>
+    </tr>`;
+  }).join('');
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>Rep</th><th>Quotes</th><th>Shipments</th><th>Won</th><th>Lost</th><th>Pending</th><th>Win %</th><th>Send 2d+</th><th>Follow 14d+</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function nseOpportunityBoard(nseU){
+  const meta=nseMetaFor(nseU);
+  let data=buildCustomerData(quotesForNse(nseU), NSE_FILTER, meta);
+  if(NSE_OPP_SORT==='rank') data.sort((a,b)=>{ const ar=a.rank==null?9999:a.rank, br=b.rank==null?9999:b.rank; return ar-br; });
+  else if(NSE_OPP_SORT==='win') data.sort((a,b)=>b.winPct-a.winPct);
+  else if(NSE_OPP_SORT==='volume') data.sort((a,b)=>b.weightLbs-a.weightLbs);
+  else if(NSE_OPP_SORT==='shipments') data.sort((a,b)=>b.shipments-a.shipments);
+  else if(NSE_OPP_SORT==='fav') data.sort((a,b)=>{ if(b.fav!==a.fav) return b.fav-a.fav;
+      const ar=a.rank==null?9999:a.rank, br=b.rank==null?9999:b.rank; if(ar!==br) return ar-br; return b.total-a.total; });
+  else data.sort((a,b)=>b.total-a.total);
+  const favs=data.filter(c=>c.fav);
+  const favCards = favs.length? favs.slice(0,4).map(c=>`
+    <div class="kpi b-orange"><div class="bar"></div>
+      <div class="lbl">⭐ Flagged${c.rank!=null?(' · Rank #'+c.rank):''}</div>
+      <div class="val" style="font-size:18px">${esc(c.name)}</div>
+      <div class="sub">${c.total} quotes · ${c.shipments} shipments · ${c.winPct}% win · ${(c.weightLbs).toLocaleString()} lbs</div>
+    </div>`).join('') : `<div class="card" style="grid-column:1/-1;margin:0"><div class="empty" style="padding:20px">No flagged opportunities yet. Tap the ☆ star on any customer below to flag it.</div></div>`;
+  const rows=data.map(c=>{
+    const nm=c.name.replace(/'/g,"\\'");
+    return `<tr style="${c.fav?'background:#fff8ec':''}">
+      <td><button class="rowbtn" style="background:none;font-size:18px;padding:2px 4px;${c.fav?'color:var(--accent)':'color:#c9d2dc'}"
+        onclick="toggleNseFav('${nm}')" title="${c.fav?'Unflag':'Flag / favorite'}">${c.fav?'★':'☆'}</button></td>
+      <td><input type="number" min="1" class="mini-num rank-num" value="${c.rank!=null?c.rank:''}" placeholder="—"
+        onchange="setNseRank('${nm}',this.value)" title="Set your opportunity rank"></td>
+      <td><strong>${esc(c.name)}</strong><div style="font-size:11px;color:var(--muted)">Top type: ${esc(c.topType)} · ${c.laneCount} lane(s)</div></td>
+      <td><strong>${c.total}</strong></td>
+      <td>${c.shipments}</td>
+      <td style="color:var(--green);font-weight:700">${c.won}</td>
+      <td><strong>${c.winPct}%</strong></td>
+      <td>${(c.weightLbs).toLocaleString()} lbs</td>
+      <td style="min-width:220px"><input class="mini-input" style="min-width:210px" value="${esc(c.desc)}" placeholder="Brief description / notes..." onchange="setNseDesc('${nm}',this.value)"></td>
+    </tr>`;
+  }).join('');
+  const sortChip=(v,l)=>`<button class="chip ${NSE_OPP_SORT===v?'active':''}" onclick="NSE_OPP_SORT='${v}';route()">${l}</button>`;
+  return `
+  <div class="card">
+    <div class="card-head"><h3>My Opportunity Board</h3><span class="tag">rank &amp; flag your customers</span></div>
+    <div class="card-sub">Aggregated from your claimed reps' quotes. Set a <strong>Rank</strong> and tap the ☆ to flag/favorite the opportunities you want to separate from the rest.</div>
+    <div class="kpi-grid" style="margin-bottom:16px">${favCards}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+      ${sortChip('fav','Flagged First')}
+      ${sortChip('rank','My Rank')}
+      ${sortChip('total','Most Quotes')}
+      ${sortChip('shipments','Shipments')}
+      ${sortChip('win','Win %')}
+      ${sortChip('volume','Volume')}
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:44px">Flag</th><th style="width:64px">Rank</th><th>Customer</th><th>Quotes</th><th>Shipments</th><th>Won</th><th>Win %</th><th>Total Volume</th><th>Description</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="9" class="empty">No customer data for this NSE yet.</td></tr>'}</tbody>
+    </table></div>
+  </div>`;
+}
+function setNseRank(name,rank){ setNseMeta(NSE_SEL,name,{rank:rank===''?'':parseInt(rank)}); route(); toast('Rank updated'); }
+function toggleNseFav(name){ const cur=nseMetaFor(NSE_SEL)[name]||{}; setNseMeta(NSE_SEL,name,{fav:!cur.fav}); route(); toast(cur.fav?'Unflagged':'Flagged ⭐'); }
+function setNseDesc(name,desc){ setNseMeta(NSE_SEL,name,{desc}); toast('Saved'); }
+/* ===================================================================
+   PAGE: PROSPECT OPPORTUNITIES  (its own tab, per-NSE pipeline)
+   =================================================================== */
+function progOptions(sel){ return PROSPECT_PROGRESS.map(p=>`<option ${sel===p?'selected':''}>${p}</option>`).join(''); }
+function freqOptions(sel){ return PROSPECT_FREQ.map(f=>`<option ${sel===f?'selected':''}>${f}</option>`).join(''); }
+function serviceOptions(sel){ return QUOTE_TYPES.map(t=>`<option ${sel===t?'selected':''}>${t}</option>`).join(''); }
+function progDot(p){ const c=PROG_COLORS[p]||'#94a3b8'; return `<span class="prog-dot" style="background:${c}"></span>`; }
+function pageProspects(){
+  const nses=DB.nses()||[];
+  if(!nses.length) return `<div class="page-title">🧲 Prospect Opportunities</div><div class="card"><div class="empty">No NSEs yet. Add one under Manage Reps → NSE Roster to start a prospect pipeline.</div></div>`;
+  if(!NSE_SEL || !nses.find(n=>n.u===NSE_SEL)) NSE_SEL=nses[0].u;
+  const list=prospectsFor(NSE_SEL);
+  const nseSel=`<select style="max-width:300px" onchange="NSE_SEL=this.value;route()">${nses.map(n=>`<option value="${n.u}" ${NSE_SEL===n.u?'selected':''}>${esc(n.name)}</option>`).join('')}</select>`;
+  const stageCounts=PROSPECT_PROGRESS.map(st=>({st, n:list.filter(p=>p.progress===st).length}));
+  const cards=stageCounts.map(s=>`
+    <div class="kpi" style="border-left:5px solid ${PROG_COLORS[s.st]||'#94a3b8'}">
+      <div class="lbl" style="font-size:11px">${s.st}</div>
+      <div class="val" style="font-size:26px">${s.n}</div>
+    </div>`).join('');
+  return `
+  <div class="page-title">🧲 Prospect Opportunities</div>
+  <div class="page-sub">Each NSE's new-business pipeline — track broker, customer, potential service &amp; volume, pipeline stage, and running notes.</div>
+  <div class="card" style="padding:16px 20px"><label>Viewing NSE</label>${nseSel}</div>
+  <div class="kpi-grid">${cards}</div>
+  ${nseProspectBoard(NSE_SEL)}`;
+}
+function nseProspectBoard(nseU){
+  const list=prospectsFor(nseU);
+  const rows=list.map(p=>{
+    const noteCount=(p.notes||[]).length;
+    return `<tr>
+      <td><input class="mini-input" value="${esc(p.broker)}" placeholder="Broker" onchange="updateProspect('${p.id}','broker',this.value)"></td>
+      <td><input class="mini-input" value="${esc(p.customer)}" placeholder="Customer" onchange="updateProspect('${p.id}','customer',this.value)"></td>
+      <td><select class="mini-input" onchange="updateProspect('${p.id}','service',this.value)">${serviceOptions(p.service)}</select></td>
+      <td><input type="number" min="0" class="mini-num" value="${esc(p.volume)}" onchange="updateProspect('${p.id}','volume',this.value)"></td>
+      <td><select class="mini-input" style="min-width:110px" onchange="updateProspect('${p.id}','frequency',this.value)">${freqOptions(p.frequency)}</select></td>
+      <td><div style="display:flex;align-items:center">${progDot(p.progress)}<select class="mini-input" style="min-width:190px" onchange="updateProspect('${p.id}','progress',this.value)">${progOptions(p.progress)}</select></div></td>
+      <td><button class="rowbtn" onclick="openProspectNotes('${p.id}')">📝 Notes (${noteCount})</button></td>
+      <td style="white-space:nowrap"><button class="rowbtn del" onclick="deleteProspect('${p.id}')">Delete</button></td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="card-head"><h3>Prospect Pipeline <span style="color:var(--muted);font-weight:500;font-size:13px">(${list.length})</span></h3>
+      <button class="btn btn-primary" style="width:auto" onclick="openProspectModal()">＋ Add Prospect</button></div>
+    <div class="card-sub">Track new business the NSE is chasing — broker, customer, potential services &amp; volume, and where each one sits in the pipeline. Add running notes on every prospect.</div>
+    <div class="table-wrap"><table style="min-width:980px">
+      <thead><tr><th>Broker</th><th>Customer</th><th>Potential Service</th><th>Potential Volume</th><th>Frequency</th><th>Current Progress</th><th>Notes</th><th></th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="8" class="empty">No prospects yet. Click “＋ Add Prospect” to start building the pipeline.</td></tr>'}</tbody>
+    </table></div>
+  </div>`;
+}
+function openProspectModal(){
+  const box=document.getElementById('modalBox');
+  box.parentElement.querySelector('.modal').classList.remove('wide');
+  box.innerHTML=`<h3>Add Prospect</h3>
+    <div class="form-row"><div class="field-c"><label>Broker Name</label><input id="mpBroker" placeholder="Broker / LAET"></div>
+      <div class="field-c"><label>Customer Name</label><input id="mpCustomer" placeholder="Prospect customer"></div></div>
+    <div class="form-row"><div class="field-c"><label>Potential Service Needed</label><select id="mpService">${serviceOptions('')}</select></div>
+      <div class="field-c"><label>Potential Volume</label><input id="mpVolume" type="number" min="0" placeholder="e.g. 25"></div></div>
+    <div class="form-row"><div class="field-c"><label>Volume Frequency</label><select id="mpFreq">${freqOptions('Per Project')}</select></div>
+      <div class="field-c"><label>Current Progress</label><select id="mpProgress">${progOptions('Pending contact with POC')}</select></div></div>
+    <div class="field"><label>First Note (optional)</label><textarea id="mpNote" style="min-height:70px" placeholder="Initial context, POC name, next step..."></textarea></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="width:auto" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveNewProspect()">Add Prospect</button>
+    </div>`;
+  document.getElementById('modalBg').classList.add('show');
+}
+function saveNewProspect(){
+  const p={ id:'p'+Date.now()+Math.random().toString(36).slice(2,5),
+    broker:val('mpBroker'), customer:val('mpCustomer')||'(Unnamed)',
+    service:val('mpService'), volume:val('mpVolume'),
+    frequency:val('mpFreq'), progress:val('mpProgress'), notes:[] };
+  const note=val('mpNote'); if(note) p.notes.push({ts:new Date().toISOString(), text:note});
+  const arr=prospectsFor(NSE_SEL); arr.push(p); setProspectsFor(NSE_SEL,arr);
+  closeModal(); route(); toast('Prospect added');
+}
+function updateProspect(id,field,value){
+  const arr=prospectsFor(NSE_SEL); const p=arr.find(x=>x.id===id); if(!p)return;
+  p[field]=value; setProspectsFor(NSE_SEL,arr);
+  if(field==='progress'){ route(); } toast('Prospect updated');
+}
+function deleteProspect(id){
+  if(!confirm('Delete this prospect and all its notes?'))return;
+  setProspectsFor(NSE_SEL, prospectsFor(NSE_SEL).filter(x=>x.id!==id)); route(); toast('Prospect deleted');
+}
+function openProspectNotes(id){
+  const p=prospectsFor(NSE_SEL).find(x=>x.id===id); if(!p)return;
+  const notes=(p.notes||[]).slice().reverse();
+  const box=document.getElementById('modalBox');
+  box.parentElement.querySelector('.modal').classList.add('wide');
+  const noteHtml = notes.length? notes.map((n,ri)=>{
+    const realIdx=(p.notes.length-1)-ri;
+    return `<div class="note-item">
+      <div class="meta"><span>🕒 ${fmtDateTime(n.ts)}</span><button class="note-del" onclick="deleteProspectNote('${id}',${realIdx})">Delete</button></div>
+      <div class="body">${esc(n.text)}</div></div>`;
+  }).join('') : `<div class="empty" style="padding:18px">No notes yet — add the first one below.</div>`;
+  box.innerHTML=`<h3>Notes — ${esc(p.customer)} <span style="font-weight:500;color:var(--muted);font-size:13px">${esc(p.broker?('· '+p.broker):'')}</span></h3>
+    <div class="field"><label>Add New Note</label><textarea id="pnNote" style="min-height:80px" placeholder="Type an update, then click Add New Note..."></textarea>
+      <button class="btn btn-primary" style="width:auto;margin-top:10px" onclick="addProspectNote('${id}')">＋ Add New Note</button></div>
+    <label>History (${(p.notes||[]).length})</label>
+    <div class="note-list">${noteHtml}</div>
+    <div class="modal-actions"><button class="btn btn-ghost" style="width:auto" onclick="closeModal()">Done</button></div>`;
+  document.getElementById('modalBg').classList.add('show');
+}
+function addProspectNote(id){
+  const text=val('pnNote'); if(!text){ toast('Type a note first'); return; }
+  const arr=prospectsFor(NSE_SEL); const p=arr.find(x=>x.id===id); if(!p)return;
+  p.notes=p.notes||[]; p.notes.push({ts:new Date().toISOString(), text});
+  setProspectsFor(NSE_SEL,arr); openProspectNotes(id); toast('Note added');
+}
+function deleteProspectNote(id,idx){
+  const arr=prospectsFor(NSE_SEL); const p=arr.find(x=>x.id===id); if(!p||!p.notes)return;
+  p.notes.splice(idx,1); setProspectsFor(NSE_SEL,arr); openProspectNotes(id); toast('Note deleted');
+}
+/* ===================================================================
+   PAGE: CUSTOMER OPPORTUNITIES
+   =================================================================== */
+let CUST_FILTER='overall', CUST_SORT='total';
+function parseWeightLbs(w){ if(!w)return 0; const m=w.match(/([\d.]+)/); return m?Math.round(parseFloat(m[1])):0; }
+function buildCustomerData(sourceList, period, metaStore){
+  const src = sourceList || DB.quotes();
+  const per = period || CUST_FILTER;
+  const all = src.filter(q=>inPeriod(q.dateReceived,per));
+  const map={};
+  all.forEach(q=>{
+    const key=(q.customerName||'(Unknown)').trim();
+    if(!map[key]) map[key]={name:key,total:0,won:0,loss:0,pending:0,shipments:0,weightLbs:0,lanes:new Set(),types:{}};
+    const c=map[key]; c.total++; c.shipments+=vol(q);
+    if(q.status==='Won')c.won++; else if(q.status==='Loss')c.loss++; else c.pending++;
+    c.weightLbs+=parseWeightLbs(q.weight)*vol(q);
+    if(q.origin||q.destination) c.lanes.add((q.origin||'?')+' → '+(q.destination||'?'));
+    c.types[q.quoteType]=(c.types[q.quoteType]||0)+1;
+  });
+  const custMeta = metaStore || DB.customers();
+  return Object.values(map).map(c=>{
+    c.winPct=c.total?Math.round((c.won/c.total)*100):0;
+    c.laneCount=c.lanes.size;
+    c.topType=Object.entries(c.types).sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';
+    const meta=custMeta[c.name]||{};
+    c.desc=meta.desc||''; c.rank=(meta.rank!=null&&meta.rank!=='')?parseInt(meta.rank):null;
+    c.fav=!!meta.fav;
+    return c;
+  });
+}
+function pageCustomers(){
+  let data=buildCustomerData();
+  if(CUST_SORT==='rank') data.sort((a,b)=>{ const ar=a.rank==null?9999:a.rank, br=b.rank==null?9999:b.rank; return ar-br; });
+  else if(CUST_SORT==='win') data.sort((a,b)=>b.winPct-a.winPct);
+  else if(CUST_SORT==='volume') data.sort((a,b)=>b.weightLbs-a.weightLbs);
+  else if(CUST_SORT==='shipments') data.sort((a,b)=>b.shipments-a.shipments);
+  else data.sort((a,b)=>b.total-a.total);
+  const ranked=data.filter(c=>c.rank!=null).sort((a,b)=>a.rank-b.rank);
+  const topSource = ranked.length? ranked.slice(0,3) : [...data].sort((a,b)=>b.total-a.total).slice(0,3);
+  const cards=topSource.map((c,i)=>`
+    <div class="kpi b-orange"><div class="bar"></div>
+      <div class="lbl">${c.rank!=null?('★ Ranked #'+c.rank):('#'+(i+1)+' Top Opportunity')}</div>
+      <div class="val" style="font-size:19px">${esc(c.name)}</div>
+      <div class="sub">${c.total} quotes · ${c.shipments} shipments · ${c.winPct}% win · ${(c.weightLbs).toLocaleString()} lbs</div>
+    </div>`).join('');
+  const rows=data.map(c=>`
+    <tr>
+      <td><div class="rank-cell">
+        <input type="number" min="1" class="mini-num rank-num" style="color:var(--accent);font-weight:800" value="${c.rank!=null?c.rank:''}" placeholder="—"
+          onchange="setCustRank('${esc(c.name).replace(/'/g,"\\'")}',this.value)" title="Set your opportunity rank">
+      </div></td>
+      <td><strong>${esc(c.name)}</strong><div style="font-size:11px;color:var(--muted)">Top type: ${esc(c.topType)} · ${c.laneCount} lane(s)</div></td>
+      <td><strong>${c.total}</strong></td>
+      <td>${c.shipments}</td>
+      <td style="color:var(--green);font-weight:700">${c.won}</td>
+      <td><strong>${c.winPct}%</strong></td>
+      <td>${(c.weightLbs).toLocaleString()} lbs</td>
+      <td style="min-width:230px"><input class="mini-input" style="min-width:220px" value="${esc(c.desc)}" placeholder="Brief description / notes..." onchange="saveCustDesc('${esc(c.name).replace(/'/g,"\\'")}',this.value)"></td>
+    </tr>`).join('');
+  const sortChip=(v,l)=>`<button class="chip ${CUST_SORT===v?'active':''}" onclick="CUST_SORT='${v}';route()">${l}</button>`;
+  return `
+  <div class="page-title">🏢 Customer Opportunities</div>
+  <div class="page-sub">NSE view — aggregated customer intelligence across the whole book of business. Set your own <strong>Rank</strong> to prioritize the top opportunities manually.</div>
+  ${filterBar('CUST_FILTER','pageCustRefresh')}
+  <div class="kpi-grid">${cards||'<div class="card" style="grid-column:1/-1"><div class="empty">No customer data yet.</div></div>'}</div>
+  <div class="card">
+    <div class="card-head"><h3>All Customers</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${sortChip('rank','Sort: My Rank')}
+        ${sortChip('total','Most Quotes')}
+        ${sortChip('shipments','Shipments')}
+        ${sortChip('win','Win %')}
+        ${sortChip('volume','Volume')}
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th style="width:70px">Rank</th><th>Customer</th><th>Quotes</th><th>Shipments</th><th>Won</th><th>Win %</th><th>Total Volume</th><th>Description</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="8" class="empty">No customers found for this period.</td></tr>'}</tbody>
+    </table></div>
+  </div>`;
+}
+function pageCustRefresh(){ route(); }
+function saveCustDesc(name,desc){ const c=DB.customers(); c[name]=Object.assign({},c[name],{desc}); DB.saveCustomers(c); toast('Description saved'); }
+function setCustRank(name,rank){ const c=DB.customers(); c[name]=Object.assign({},c[name],{rank:rank===''?'':parseInt(rank)}); DB.saveCustomers(c); route(); toast('Rank updated'); }
+/* ===================================================================
+   PAGE: MANAGE REPS
+   =================================================================== */
+function pageReps(){
+  const reps=DB.reps()||[];
+  const nses=DB.nses()||[];
+  const rows=reps.map(r=>{
+    const offs=(r.offices||[]);
+    const offCell = offs.length
+      ? offs.map(o=>`<span class="pill" style="background:#eef2f8;color:var(--accent2)">${esc(o)}</span>`).join(' ')
+      : `<span style="color:var(--muted);font-size:12px">— none —</span>`;
+    const claimed=repNses(r);
+    const claimCell = claimed.length
+      ? claimed.map(u=>`<span class="pill" style="background:#e0f2fe;color:#0369a1">${esc(nseName(u))}</span>`).join(' ')
+      : `<span style="color:var(--muted);font-size:12px">— unclaimed —</span>`;
+    return `<tr>
+    <td><strong>${esc(r.name)}</strong></td>
+    <td>${DB.quotes().filter(q=>q.rep===r.u).length}</td>
+    <td style="min-width:180px">${claimCell}<div style="margin-top:6px"><button class="rowbtn" onclick="openRepClaims('${r.u}')">✏️ Edit NSEs</button></div></td>
+    <td style="min-width:180px">${offCell}</td>
+    <td style="white-space:nowrap">
+      <button class="rowbtn" onclick="openRepOffices('${r.u}')">🏢 Offices</button>
+      <button class="rowbtn" onclick="openEditRep('${r.u}')">Edit</button>
+      <button class="rowbtn del" onclick="removeRep('${r.u}')">Remove</button>
+    </td></tr>`;
+  }).join('');
+  const nseRows=nses.map(n=>`<tr>
+    <td><strong>${esc(n.name)}</strong></td>
+    <td>${repsForNse(n.u).length}</td>
+    <td style="white-space:nowrap">
+      <button class="rowbtn" onclick="openEditNse('${n.u}')">Edit</button>
+      <button class="rowbtn del" onclick="removeNse('${n.u}')">Remove</button>
+    </td></tr>`).join('');
+  return `
+  <div class="page-title">⚙️ Manage Reps</div>
+  <div class="page-sub">Add reps, let each NSE <strong>Claim</strong> the reps they own, and use <strong>🏢 Offices</strong> to set the offices each rep is in charge of. Those offices then appear as a dropdown on the New Quote page. Full Manager/Admin access, no logins needed.</div>
+  <div class="card">
+    <div class="card-head"><h3>Reps (${reps.length})</h3>
+      <button class="btn btn-primary" style="width:auto" onclick="openEditRep()">＋ Add Rep</button></div>
+    <div class="table-wrap"><table style="min-width:700px">
+      <thead><tr><th>Name</th><th>Quotes</th><th>Claimed By (NSE)</th><th>Offices In Charge Of</th><th></th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="5" class="empty">No reps yet.</td></tr>'}</tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>NSE Roster (${nses.length})</h3>
+      <button class="btn btn-primary" style="width:auto" onclick="openEditNse()">＋ Add NSE</button></div>
+    <div class="card-sub">Each NSE gets their own dashboard. Use <strong>✏️ Edit NSEs</strong> on a rep to claim them — a rep can be claimed by more than one NSE.</div>
+    <div class="table-wrap"><table style="min-width:420px">
+      <thead><tr><th>NSE Name</th><th>Reps Claimed</th><th></th></tr></thead>
+      <tbody>${nseRows||'<tr><td colspan="3" class="empty">No NSEs yet.</td></tr>'}</tbody></table></div>
+  </div>`;
+}
+function openRepClaims(u){
+  const r=(DB.reps()||[]).find(x=>x.u===u); if(!r) return;
+  const nses=DB.nses()||[]; const claimed=repNses(r);
+  const box=document.getElementById('modalBox');
+  box.parentElement.querySelector('.modal').classList.remove('wide');
+  const rows = nses.length
+    ? nses.map(n=>`<label style="display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;margin-bottom:8px;cursor:pointer">
+        <input type="checkbox" style="width:auto" ${claimed.includes(n.u)?'checked':''} onchange="toggleRepClaim('${u}','${n.u}',this.checked)">
+        <span style="font-weight:600">${esc(n.name)}</span></label>`).join('')
+    : `<div class="empty" style="padding:16px">No NSEs yet. Add one under NSE Roster first.</div>`;
+  box.innerHTML=`<h3>Claim NSEs — ${esc(r.name)}</h3>
+    <div class="card-sub" style="margin-bottom:14px">A rep can be claimed by <strong>multiple NSEs</strong>. Their quotes will roll up onto every checked NSE's dashboard.</div>
+    ${rows}
+    <div class="modal-actions"><button class="btn btn-primary" style="width:auto" onclick="closeModal();route()">Done</button></div>`;
+  document.getElementById('modalBg').classList.add('show');
+}
+function toggleRepClaim(repU,nseU,on){
+  const reps=DB.reps()||[]; const r=reps.find(x=>x.u===repU); if(!r) return;
+  let arr=repNses(r); arr=arr.filter(x=>x!==nseU); if(on) arr.push(nseU);
+  r.nses=arr; delete r.nse; DB.saveReps(reps);
+  toast(on?('Claimed by '+nseName(nseU)):('Removed from '+nseName(nseU)));
+}
+function openEditNse(u){
+  const nses=DB.nses()||[]; const ex=u?nses.find(x=>x.u===u):null;
+  const box=document.getElementById('modalBox');
+  box.innerHTML=`<h3>${ex?'Edit NSE':'Add NSE'}</h3>
+    <div class="field"><label>NSE Full Name</label><input id="mnName" value="${ex?esc(ex.name):''}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="width:auto" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveNse('${u||''}')">${ex?'Save':'Add'}</button>
+    </div>`;
+  document.getElementById('modalBg').classList.add('show');
+}
+function saveNse(existing){
+  const name=val('mnName'); if(!name){ alert('Name is required.'); return; }
+  const nses=DB.nses()||[];
+  if(existing){ nses.find(x=>x.u===existing).name=name; }
+  else { const u=name.toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,12)+Math.random().toString(36).slice(2,4);
+    nses.push({u,name}); }
+  DB.saveNses(nses); closeModal(); route(); toast('Saved');
+}
+function removeNse(u){
+  if(!confirm('Remove this NSE? They are unclaimed from all reps; their rankings, flags, and prospects are cleared.'))return;
+  DB.saveNses((DB.nses()||[]).filter(x=>x.u!==u));
+  const reps=DB.reps()||[]; reps.forEach(r=>{ r.nses=repNses(r).filter(x=>x!==u); delete r.nse; }); DB.saveReps(reps);
+  const meta=DB.nsemeta(); delete meta[u]; DB.saveNsemeta(meta);
+  const pr=DB.prospects(); delete pr[u]; DB.saveProspects(pr);
+  route(); toast('NSE removed');
+}
+function openEditRep(u){
+  const reps=DB.reps()||[]; const ex=u?reps.find(x=>x.u===u):null;
+  const box=document.getElementById('modalBox');
+  box.innerHTML=`<h3>${ex?'Edit Rep':'Add Rep'}</h3>
+    <div class="field"><label>Full Name</label><input id="mrName" value="${ex?esc(ex.name):''}"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="width:auto" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="saveRep('${u||''}')">${ex?'Save':'Add'}</button>
+    </div>`;
+  document.getElementById('modalBg').classList.add('show');
+}
+function saveRep(existing){
+  const name=val('mrName'); if(!name){ alert('Name is required.'); return; }
+  const reps=DB.reps()||[];
+  if(existing){ reps.find(x=>x.u===existing).name=name; }
+  else { const u=name.toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,12)+Math.random().toString(36).slice(2,4);
+    reps.push({u,name,nses:[],offices:[]}); }
+  DB.saveReps(reps); closeModal(); route(); toast('Saved');
+}
+function removeRep(u){
+  if(!confirm('Remove this rep? Their quotes stay in the log but become unassigned.'))return;
+  DB.saveReps((DB.reps()||[]).filter(x=>x.u!==u)); route(); toast('Rep removed');
+}
+/* --- Office management per rep --- */
+function openRepOffices(u){
+  const r=(DB.reps()||[]).find(x=>x.u===u); if(!r) return;
+  const offs=r.offices||[];
+  const box=document.getElementById('modalBox');
+  const chips = offs.length
+    ? offs.map((o,i)=>`<div class="note-item" style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px">
+        <span style="font-weight:600">${esc(o)}</span>
+        <button class="note-del" onclick="removeRepOffice('${u}',${i})">Remove</button></div>`).join('')
+    : `<div class="empty" style="padding:16px">No offices yet. Add the first one below.</div>`;
+  box.innerHTML=`<h3>🏢 Offices — ${esc(r.name)}</h3>
+    <div class="card-sub" style="margin-bottom:14px">Add the offices this rep is in charge of. These become the Office dropdown options when this rep is selected on the New Quote page.</div>
+    <div class="field"><label>Add Office</label>
+      <div style="display:flex;gap:8px">
+        <input id="roOffice" placeholder="e.g. Charlotte, NC" onkeydown="if(event.key==='Enter'){addRepOffice('${u}');}">
+        <button class="btn btn-primary" style="width:auto;white-space:nowrap" onclick="addRepOffice('${u}')">＋ Add</button>
+      </div>
+    </div>
+    <label>Offices (${offs.length})</label>
+    <div class="note-list">${chips}</div>
+    <div class="modal-actions"><button class="btn btn-ghost" style="width:auto" onclick="closeModal();route()">Done</button></div>`;
+  document.getElementById('modalBg').classList.add('show');
+}
+function addRepOffice(u){
+  const name=val('roOffice'); if(!name){ toast('Type an office name'); return; }
+  const reps=DB.reps()||[]; const r=reps.find(x=>x.u===u); if(!r) return;
+  r.offices=r.offices||[];
+  if(r.offices.some(o=>o.toLowerCase()===name.toLowerCase())){ toast('That office is already listed'); return; }
+  r.offices.push(name); DB.saveReps(reps); openRepOffices(u); toast('Office added');
+}
+function removeRepOffice(u,idx){
+  const reps=DB.reps()||[]; const r=reps.find(x=>x.u===u); if(!r||!r.offices) return;
+  r.offices.splice(idx,1); DB.saveReps(reps); openRepOffices(u); toast('Office removed');
+}
+function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
+document.getElementById('modalBg').addEventListener('click',e=>{ if(e.target.id==='modalBg') closeModal(); });
+/* ===================================================================
+   BACKUP / RESTORE + JSON QUOTE IMPORT + INIT
+   =================================================================== */
+function download(filename, content, type){
+  const blob=new Blob([content],{type:type}); const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+}
+function snapshot(){ return {reps:DB.reps(),nses:DB.nses(),quotes:DB.quotes(),customers:DB.customers(),nsemeta:DB.nsemeta(),prospects:DB.prospects()}; }
+function exportData(){
+  download('TeamVestDemo-backup-'+todayISO()+'.json', JSON.stringify(snapshot(),null,2), 'application/json');
+  toast('Backup downloaded');
+}
+function importData(){ document.getElementById('importFile').click(); }
+document.getElementById('importFile').addEventListener('change',function(e){
+  const f=e.target.files[0]; if(!f)return; const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result);
+    if(d.reps)DB.saveReps(d.reps); if(d.nses)DB.saveNses(d.nses); if(d.quotes)DB.saveQuotes(d.quotes);
+    if(d.customers)DB.saveCustomers(d.customers); if(d.nsemeta)DB.saveNsemeta(d.nsemeta); if(d.prospects)DB.saveProspects(d.prospects);
+    route(); toast('Data restored'); }catch(err){ alert('Invalid backup file.'); } };
+  r.readAsText(f); this.value='';
+});
+/* ---------------- ONE-CLICK SHARE ----------------
+   Produces a single self-contained HTML file with the current data
+   embedded. When a teammate opens it, the data auto-loads once. */
+function shareApp(){
+  try{
+    const token=String(Date.now())+Math.random().toString(36).slice(2,6);
+    const dataStr=JSON.stringify(snapshot()).replace(/</g,'\\u003c');
+    const inject='<script>window.__SHARE_TOKEN__="'+token+'";window.__SHARE_DATA__='+dataStr+';\x3c/script>\n';
+    const clone=document.documentElement.cloneNode(true);
+    ['sidebar','main','modalBox','toast'].forEach(id=>{ const el=clone.querySelector('#'+id); if(el) el.innerHTML=''; });
+    const mb=clone.querySelector('#modalBg'); if(mb) mb.className='modal-bg';
+    // remove any PRIOR embedded share snapshot (DOM-based so it can't match code literals):
+    // an injected script's text STARTS with window.__SHARE_TOKEN__ ; the main script starts with a comment.
+    clone.querySelectorAll('script').forEach(s=>{
+      if((s.textContent||'').replace(/^\s+/,'').indexOf('window.__SHARE_TOKEN__')===0) s.remove();
+    });
+    let html='<!DOCTYPE html>\n'+clone.outerHTML;
+    const idx=html.indexOf('<script>');   // now the first <script> is the main app script
+    if(idx===-1){ alert('Could not build the share file.'); return; }
+    html=html.slice(0,idx)+inject+html.slice(idx);
+    const qn=DB.quotes().length;
+    download('Team Vest Demo - SHARED '+todayISO()+'.html', html, 'text/html');
+    toast('Share file created ('+qn+' quotes embedded)');
+  }catch(e){ console.error(e); alert('Could not create the share file.'); }
+}
+const QUOTE_FIELDS=['id','rep','repName','nse','office','customerName','subject','origin','destination',
+  'dimensions','weight','volume','quoteType','status','dateReceived','dateSent','followUpDate'];
+function exportQuotesJSON(){
+  const reps=DB.reps()||[];
+  const nseOf=u=>{ const r=reps.find(x=>x.u===u); return r?repNses(r).map(nseName).join(' | '):''; };
+  const rows=DB.quotes().map(q=>({...q, repName:repName(q.rep), nse:nseOf(q.rep)}));
+  const payload={
+    type:'TeamVestDemo.export', exported:new Date().toISOString(), count:rows.length,
+    quotes:rows,
+    /* --- NSE Tools datasets so the file round-trips the whole workspace --- */
+    nses:DB.nses(), reps:DB.reps(), prospects:DB.prospects(),
+    nsemeta:DB.nsemeta(), customers:DB.customers()
+  };
+  download('TeamVestDemo-export-'+todayISO()+'.json', JSON.stringify(payload,null,2), 'application/json');
+  toast('JSON downloaded ('+rows.length+' quotes + NSE Tools)');
+}
+function importJSON(){ document.getElementById('importJsonFile').click(); }
+/* ---- Pull an array of quote objects out of whatever JSON shape was uploaded ---- */
+function extractQuotes(parsed){
+  if(Array.isArray(parsed)) return parsed;
+  if(parsed && Array.isArray(parsed.quotes)) return parsed.quotes;   // wrapper or full backup
+  if(parsed && typeof parsed==='object' && (parsed.customerName||parsed.id)) return [parsed]; // single quote object
+  return null;
+}
+/* ---- Pull NSE Tools datasets (roster, reps, prospects, meta, customers) out of a file ---- */
+function extractAux(parsed){
+  if(!parsed || typeof parsed!=='object' || Array.isArray(parsed)) return null;
+  const aux={};
+  if(Array.isArray(parsed.nses))      aux.nses=parsed.nses;
+  if(Array.isArray(parsed.reps))      aux.reps=parsed.reps;
+  if(parsed.prospects && typeof parsed.prospects==='object') aux.prospects=parsed.prospects;
+  if(parsed.nsemeta   && typeof parsed.nsemeta==='object')   aux.nsemeta=parsed.nsemeta;
+  if(parsed.customers && typeof parsed.customers==='object') aux.customers=parsed.customers;
+  return Object.keys(aux).length? aux : null;
+}
+function countAuxItems(aux){
+  let n=0;
+  if(Array.isArray(aux.nses)) n+=aux.nses.length;
+  if(Array.isArray(aux.reps)) n+=aux.reps.length;
+  if(aux.prospects) Object.values(aux.prospects).forEach(a=>{ n+=(Array.isArray(a)?a.length:0); });
+  if(aux.nsemeta)   Object.values(aux.nsemeta).forEach(o=>{ n+=Object.keys(o||{}).length; });
+  if(aux.customers) n+=Object.keys(aux.customers).length;
+  return n;
+}
+/* ---- Fold one file's NSE Tools data into the staging accumulator (no DB writes) ---- */
+function mergeAuxIntoStaging(aux){
+  const A=IMPORT_PREVIEW.aux;
+  (aux.nses||[]).forEach(n=>{ if(n && n.u) A.nses[n.u]=Object.assign({}, A.nses[n.u], n); });
+  (aux.reps||[]).forEach(r=>{ if(r && r.u) A.reps[r.u]=Object.assign({}, A.reps[r.u], r); });
+  if(aux.prospects) Object.keys(aux.prospects).forEach(nseU=>{
+    A.prospects[nseU]=A.prospects[nseU]||{};
+    (aux.prospects[nseU]||[]).forEach(p=>{ if(p && p.id) A.prospects[nseU][p.id]=p; });
+  });
+  if(aux.nsemeta) Object.keys(aux.nsemeta).forEach(nseU=>{
+    A.nsemeta[nseU]=Object.assign({}, A.nsemeta[nseU], aux.nsemeta[nseU]);
+  });
+  if(aux.customers) Object.assign(A.customers, aux.customers);
+}
+function auxCounts(){
+  const A=(IMPORT_PREVIEW&&IMPORT_PREVIEW.aux)||{nses:{},reps:{},prospects:{},nsemeta:{},customers:{}};
+  const prospects=Object.values(A.prospects).reduce((s,o)=>s+Object.keys(o).length,0);
+  const nsemeta=Object.values(A.nsemeta).reduce((s,o)=>s+Object.keys(o).length,0);
+  return { nses:Object.keys(A.nses).length, reps:Object.keys(A.reps).length,
+    prospects, nsemeta, customers:Object.keys(A.customers).length };
+}
+function auxTotal(){ const c=auxCounts(); return c.nses+c.reps+c.prospects+c.nsemeta+c.customers; }
+/* ---- On approve: merge staged NSE Tools data into the DB ---- */
+function applyAuxToDB(){
+  const A=IMPORT_PREVIEW.aux; const touched={nses:0,reps:0,prospects:0,nsemeta:0,customers:0};
+  /* NSE roster */
+  const nses=DB.nses()||[]; const nseByU={}; nses.forEach(n=>nseByU[n.u]=n);
+  Object.values(A.nses).forEach(inc=>{
+    if(nseByU[inc.u]) Object.assign(nseByU[inc.u], inc);
+    else { const nn=Object.assign({}, inc); nses.push(nn); nseByU[nn.u]=nn; }
+    touched.nses++;
+  });
+  DB.saveNses(nses);
+  /* Reps — union offices + NSE claims so nothing already set is lost */
+  const reps=DB.reps()||[]; const repByU={}; reps.forEach(r=>repByU[r.u]=r);
+  Object.values(A.reps).forEach(inc=>{
+    const cur=repByU[inc.u];
+    if(cur){
+      if(inc.name) cur.name=inc.name;
+      if(Array.isArray(inc.offices)) cur.offices=Array.from(new Set([...(cur.offices||[]),...inc.offices]));
+      const incClaims=Array.isArray(inc.nses)?inc.nses:(inc.nse?[inc.nse]:null);
+      if(incClaims){ cur.nses=Array.from(new Set([...repNses(cur),...incClaims])); delete cur.nse; }
+    } else {
+      const nr=Object.assign({nses:[],offices:[]}, inc);
+      if(!Array.isArray(nr.nses)) nr.nses=nr.nse?[nr.nse]:[]; delete nr.nse;
+      reps.push(nr); repByU[nr.u]=nr;
+    }
+    touched.reps++;
+  });
+  DB.saveReps(reps);
+  /* Prospect pipelines — merge by id within each NSE */
+  const prospects=DB.prospects()||{};
+  Object.keys(A.prospects).forEach(nseU=>{
+    prospects[nseU]=prospects[nseU]||[];
+    const byId={}; prospects[nseU].forEach(p=>byId[p.id]=p);
+    Object.values(A.prospects[nseU]).forEach(inc=>{
+      if(byId[inc.id]) Object.assign(byId[inc.id], inc);
+      else { prospects[nseU].push(inc); byId[inc.id]=inc; }
+      touched.prospects++;
+    });
+  });
+  DB.saveProspects(prospects);
+  /* NSE opportunity meta — per NSE, per customer shallow merge */
+  const meta=DB.nsemeta()||{};
+  Object.keys(A.nsemeta).forEach(nseU=>{
+    meta[nseU]=meta[nseU]||{};
+    Object.keys(A.nsemeta[nseU]).forEach(cust=>{
+      meta[nseU][cust]=Object.assign({}, meta[nseU][cust], A.nsemeta[nseU][cust]); touched.nsemeta++;
+    });
+  });
+  DB.saveNsemeta(meta);
+  /* Customer opportunity meta */
+  const customers=DB.customers()||{};
+  Object.keys(A.customers).forEach(cust=>{
+    customers[cust]=Object.assign({}, customers[cust], A.customers[cust]); touched.customers++;
+  });
+  DB.saveCustomers(customers);
+  return touched;
+}
+document.getElementById('importJsonFile').addEventListener('change',function(e){
+  const files=Array.from(e.target.files||[]); this.value='';
+  if(!files.length) return;
+  stageImport(files);
+});
+/* ---- Normalize one JSON object into a clean quote record ---- */
+function jsonToQuote(obj){
+  const reps=DB.reps()||[];
+  const repByName=n=>{ const r=reps.find(x=>x.name.toLowerCase()===(n||'').toLowerCase()); return r?r.u:''; };
+  const s=v=>(v==null?undefined:String(v).trim());
+  let rep=s(obj.rep); if((!rep || !reps.find(x=>x.u===rep)) && obj.repName) rep=repByName(s(obj.repName)) || rep || '';
+  const patch={
+    office:s(obj.office),
+    customerName:s(obj.customerName), subject:s(obj.subject), origin:s(obj.origin), destination:s(obj.destination),
+    dimensions:s(obj.dimensions), weight:s(obj.weight), volume:s(obj.volume), quoteType:s(obj.quoteType),
+    status:s(obj.status), dateReceived:s(obj.dateReceived), dateSent:s(obj.dateSent), followUpDate:s(obj.followUpDate)
+  };
+  Object.keys(patch).forEach(k=>{ if(patch[k]===undefined||patch[k]==='') delete patch[k]; });
+  const base={ id:s(obj.id)||uid(), rep:'', status:'Pending Feedback', volume:'1', dateReceived:todayISO() };
+  if(rep!==undefined && rep!=='') base.rep=rep;
+  return Object.assign(base, patch);
+}
+/* ---- Stage all selected JSON files into IMPORT_PREVIEW (no DB writes yet) ---- */
+function stageImport(files){
+  IMPORT_PREVIEW={ additions:[], updates:[], duplicates:[], files:[], errors:[],
+    aux:{ nses:{}, reps:{}, prospects:{}, nsemeta:{}, customers:{} } };
+  const existing=DB.quotes();
+  const byId={}; existing.forEach(q=>byId[q.id]=q);
+  // guard against duplicate ids appearing across multiple files in one batch
+  const stagedIds=new Set();
+  let filesDone=0;
+  files.forEach(file=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      try{
+        let parsed; try{ parsed=JSON.parse(r.result); }catch(pe){ parsed=undefined; }
+        let added=0, updated=0, dups=0, auxItems=0;
+        if(parsed===undefined){ IMPORT_PREVIEW.errors.push({fileName:file.name, msg:'invalid JSON'}); }
+        else {
+          const list=extractQuotes(parsed);
+          const aux=extractAux(parsed);
+          const hasQuotes=Array.isArray(list) && list.length>0;
+          if(!hasQuotes && !aux){
+            IMPORT_PREVIEW.errors.push({fileName:file.name, msg:'no quotes or NSE Tools data found'});
+          } else {
+            if(hasQuotes){
+              list.forEach(obj=>{
+                const q=jsonToQuote(obj);
+                const idHit = q.id && (byId[q.id] || stagedIds.has(q.id));
+                const dupHit = existing.find(x=>
+                  x.customerName===q.customerName &&
+                  (x.subject||'')===(q.subject||'') &&
+                  (x.dateReceived||'')===(q.dateReceived||''));
+                if(idHit){
+                  IMPORT_PREVIEW.updates.push({existing:byId[q.id]||dupHit, incoming:q, fileName:file.name});
+                  updated++;
+                } else if(dupHit){
+                  IMPORT_PREVIEW.duplicates.push({existing:dupHit, incoming:q, fileName:file.name, action:'new'});
+                  dups++;
+                } else {
+                  IMPORT_PREVIEW.additions.push({incoming:q, fileName:file.name});
+                  stagedIds.add(q.id);
+                  added++;
+                }
+              });
+            }
+            if(aux){ auxItems=countAuxItems(aux); mergeAuxIntoStaging(aux); }
+          }
+        }
+        IMPORT_PREVIEW.files.push({fileName:file.name, added, updated, duplicates:dups, aux:auxItems});
+      }catch(err){
+        console.error(err);
+        IMPORT_PREVIEW.errors.push({fileName:file.name, msg:'could not process'});
+        IMPORT_PREVIEW.files.push({fileName:file.name, added:0, updated:0, duplicates:0, aux:0});
+      }
+      filesDone++;
+      if(filesDone===files.length) showImportReview();
+    };
+    r.onerror=()=>{ IMPORT_PREVIEW.errors.push({fileName:file.name, msg:'read error'});
+      IMPORT_PREVIEW.files.push({fileName:file.name, added:0, updated:0, duplicates:0, aux:0});
+      filesDone++; if(filesDone===files.length) showImportReview(); };
+    r.readAsText(file);
+  });
+}
+/* ---- Merge report table (reused on review modal + Import Center) ---- */
+function renderMergeReport(){
+  if(!IMPORT_PREVIEW.files.length) return '';
+  const t={added:0,updated:0,duplicates:0,aux:0};
+  const rows=IMPORT_PREVIEW.files.map(f=>{
+    t.added+=f.added; t.updated+=f.updated; t.duplicates+=f.duplicates; t.aux+=(f.aux||0);
+    return `<tr><td><strong>${esc(f.fileName)}</strong></td>
+      <td style="color:var(--green);font-weight:700">${f.added}</td>
+      <td style="color:var(--accent2);font-weight:700">${f.updated}</td>
+      <td style="color:var(--amber);font-weight:700">${f.duplicates}</td>
+      <td style="color:#4b3fb0;font-weight:700">${f.aux||0}</td></tr>`;
+  }).join('');
+  const errHtml=IMPORT_PREVIEW.errors.length
+    ? `<div class="alert-box danger" style="margin-top:12px"><h4>⚠️ Skipped Files</h4>
+        <div class="a-sub">These files had problems and were not staged.</div>
+        ${IMPORT_PREVIEW.errors.map(e=>`<div style="font-size:13px">• <strong>${esc(e.fileName)}</strong> — ${esc(e.msg)}</div>`).join('')}</div>`
+    : '';
+  return `
+  <div class="card">
+    <div class="card-head"><h3>Merge Report</h3><span class="tag">${IMPORT_PREVIEW.files.length} file(s)</span></div>
+    <div class="table-wrap"><table style="min-width:520px">
+      <thead><tr><th>File</th><th>Added</th><th>Updated</th><th>Duplicates</th><th>NSE Tools</th></tr></thead>
+      <tbody>${rows}
+        <tr style="background:#f7f9fc"><td><strong>Total</strong></td>
+          <td style="color:var(--green);font-weight:800">${t.added}</td>
+          <td style="color:var(--accent2);font-weight:800">${t.updated}</td>
+          <td style="color:var(--amber);font-weight:800">${t.duplicates}</td>
+          <td style="color:#4b3fb0;font-weight:800">${t.aux}</td></tr>
+      </tbody>
+    </table></div>
+    ${errHtml}
+  </div>`;
+}
+/* ---- Review modal ---- */
+function showImportReview(){
+  const totalStaged=IMPORT_PREVIEW.additions.length+IMPORT_PREVIEW.updates.length+IMPORT_PREVIEW.duplicates.length;
+  const aTot=auxTotal();
+  if(!totalStaged && !aTot && !IMPORT_PREVIEW.errors.length){ toast('Nothing to import'); return; }
+  const ac=auxCounts();
+  const box=document.getElementById('modalBox');
+  box.parentElement.querySelector('.modal').classList.add('wide');
+  const dupRows=IMPORT_PREVIEW.duplicates.map((d,i)=>`
+    <tr>
+      <td><strong>${esc(d.incoming.customerName)}</strong><div style="font-size:11px;color:var(--muted)">${esc(d.incoming.subject||'')} · ${esc(d.fileName)}</div></td>
+      <td>${esc(d.existing.status||'—')} · ×${esc(d.existing.volume||'1')}</td>
+      <td>${esc(d.incoming.status||'—')} · ×${esc(d.incoming.volume||'1')}</td>
+      <td><select class="mini-input" style="min-width:130px" onchange="setDupAction(${i},this.value)">
+        <option value="new" ${d.action==='new'?'selected':''}>Import Both</option>
+        <option value="replace" ${d.action==='replace'?'selected':''}>Replace Existing</option>
+        <option value="skip" ${d.action==='skip'?'selected':''}>Keep Existing</option>
+      </select></td>
+    </tr>`).join('');
+  const updRows=IMPORT_PREVIEW.updates.slice(0,50).map(u=>`
+    <tr>
+      <td><strong>${esc(u.incoming.customerName)}</strong><div style="font-size:11px;color:var(--muted)">${esc(u.fileName)}</div></td>
+      <td>${esc(u.existing.status||'—')} → <strong>${esc(u.incoming.status||u.existing.status||'—')}</strong></td>
+      <td>×${esc(u.existing.volume||'1')} → <strong>×${esc(u.incoming.volume||u.existing.volume||'1')}</strong></td>
+    </tr>`).join('');
+  box.innerHTML=`
+    <h3>Import Review</h3>
+    <div class="card-sub" style="margin-bottom:14px">Nothing is saved yet. Review below, resolve any duplicates, then click <strong>Approve Import</strong>. A backup is saved automatically so you can Undo.</div>
+    <div class="kpi-grid" style="margin-bottom:16px">
+      <div class="kpi b-green"><div class="bar"></div><div class="lbl">New Records</div><div class="val">${IMPORT_PREVIEW.additions.length}</div></div>
+      <div class="kpi b-blue"><div class="bar"></div><div class="lbl">Updates (by id)</div><div class="val">${IMPORT_PREVIEW.updates.length}</div></div>
+      <div class="kpi b-amber"><div class="bar"></div><div class="lbl">Possible Duplicates</div><div class="val">${IMPORT_PREVIEW.duplicates.length}</div></div>
+      <div class="kpi b-navy"><div class="bar"></div><div class="lbl">NSE Tools Updates</div><div class="val">${aTot}</div></div>
+    </div>
+    ${aTot?`
+    <div class="card">
+      <div class="card-head"><h3>NSE Tools Updates</h3><span class="tag">merged into your workspace</span></div>
+      <div class="card-sub">These datasets behind the NSE Tools tabs will be added or updated. Rep offices &amp; NSE claims are <strong>merged</strong> (nothing existing is dropped); prospects merge by id; rankings, flags &amp; descriptions overwrite with the incoming values.</div>
+      <div class="kpi-grid">
+        ${kpi('NSE Roster',ac.nses,'b-blue')}
+        ${kpi('Reps (claims/offices)',ac.reps,'b-orange')}
+        ${kpi('Prospect Opps',ac.prospects,'b-green')}
+        ${kpi('NSE Opp Rankings',ac.nsemeta,'b-navy')}
+        ${kpi('Customer Opps',ac.customers,'b-amber')}
+      </div>
+    </div>`:''}
+    ${renderMergeReport()}
+    ${IMPORT_PREVIEW.duplicates.length?`
+    <div class="card">
+      <div class="card-head"><h3>Resolve Duplicates</h3><span class="tag">same customer · subject · date</span></div>
+      <div class="table-wrap"><table style="min-width:640px">
+        <thead><tr><th>Customer</th><th>Existing</th><th>Incoming</th><th>Action</th></tr></thead>
+        <tbody>${dupRows}</tbody>
+      </table></div>
+    </div>`:''}
+    ${IMPORT_PREVIEW.updates.length?`
+    <div class="card">
+      <div class="card-head"><h3>Field Changes on Updates</h3></div>
+      <div class="table-wrap"><table style="min-width:560px">
+        <thead><tr><th>Customer</th><th>Status</th><th>Volume</th></tr></thead>
+        <tbody>${updRows}</tbody>
+      </table></div>
+    </div>`:''}
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="width:auto" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="width:auto" onclick="approveImport()">✓ Approve Import</button>
+    </div>`;
+  document.getElementById('modalBg').classList.add('show');
+}
+function setDupAction(i,val){ if(IMPORT_PREVIEW.duplicates[i]) IMPORT_PREVIEW.duplicates[i].action=val; }
+/* ---- Approve: writes staged changes, after saving an undo backup ---- */
+function approveImport(){
+  localStorage.setItem('hht_preImportBackup', JSON.stringify(snapshot()));
+  const quotes=DB.quotes(); const byId={}; quotes.forEach(q=>byId[q.id]=q);
+  let added=0, updated=0, skipped=0;
+  IMPORT_PREVIEW.additions.forEach(a=>{ quotes.push(a.incoming); byId[a.incoming.id]=a.incoming; added++; });
+  IMPORT_PREVIEW.updates.forEach(u=>{
+    if(u.existing){ const {id,...rest}=u.incoming; Object.assign(u.existing,rest); updated++; }
+    else { quotes.push(u.incoming); added++; }
+  });
+  IMPORT_PREVIEW.duplicates.forEach(d=>{
+    if(d.action==='skip'){ skipped++; }
+    else if(d.action==='replace'){ const {id,...rest}=d.incoming; Object.assign(d.existing,rest); updated++; }
+    else { const q=Object.assign({}, d.incoming, {id:uid()}); quotes.push(q); added++; }
+  });
+  DB.saveQuotes(quotes);
+  const auxTouched=applyAuxToDB();
+  const auxSum=auxTouched.nses+auxTouched.reps+auxTouched.prospects+auxTouched.nsemeta+auxTouched.customers;
+  IMPORT_LAST={ when:new Date().toISOString(), files:IMPORT_PREVIEW.files.slice(), added, updated, skipped, aux:auxTouched, auxSum, errors:IMPORT_PREVIEW.errors.slice() };
+  localStorage.setItem('hht_lastImport', JSON.stringify(IMPORT_LAST));
+  closeModal(); go('importcenter');
+  toast(`Import complete — ${added} added, ${updated} updated, ${skipped} skipped${auxSum?`, ${auxSum} NSE Tools updated`:''}`);
+}
+/* ---- Undo the most recent import ---- */
+function undoLastImport(){
+  const backup=localStorage.getItem('hht_preImportBackup');
+  if(!backup){ toast('No import backup found'); return; }
+  if(!confirm('Undo the last import? This restores all data to the state right before that import.')) return;
+  try{
+    const d=JSON.parse(backup);
+    if(d.reps)DB.saveReps(d.reps); if(d.nses)DB.saveNses(d.nses); if(d.quotes)DB.saveQuotes(d.quotes);
+    if(d.customers)DB.saveCustomers(d.customers); if(d.nsemeta)DB.saveNsemeta(d.nsemeta); if(d.prospects)DB.saveProspects(d.prospects);
+    localStorage.removeItem('hht_preImportBackup');
+    IMPORT_LAST=null; localStorage.removeItem('hht_lastImport');
+    route(); toast('Last import undone');
+  }catch(e){ alert('Could not restore backup.'); }
+}
+/* ---- Import Center page ---- */
+function pageImportCenter(){
+  const last = IMPORT_LAST || JSON.parse(localStorage.getItem('hht_lastImport')||'null');
+  const canUndo = !!localStorage.getItem('hht_preImportBackup');
+  const lastHtml = last ? `
+    <div class="card">
+      <div class="card-head"><h3>Last Import</h3><span class="tag">${fmtDateTime(last.when)}</span></div>
+      <div class="kpi-grid">
+        ${kpi('Added',last.added,'b-green')}
+        ${kpi('Updated',last.updated,'b-blue')}
+        ${kpi('Skipped',last.skipped||0,'b-amber')}
+        ${kpi('NSE Tools',last.auxSum||0,'b-orange')}
+        ${kpi('Files',(last.files||[]).length,'b-navy')}
+      </div>
+      <button class="btn btn-ghost" style="width:auto${canUndo?'':';opacity:.5;pointer-events:none'}" onclick="undoLastImport()">↩ Undo Last Import</button>
+    </div>` : '';
+  return `
+  <div class="page-title">📂 Import Center</div>
+  <div class="page-sub">Upload one or many JSON files at once. This updates your <strong>quotes</strong> and everything behind the <strong>NSE Tools</strong> tabs — NSE roster, rep claims/offices, prospect pipelines, and opportunity rankings. You'll get a merge report and review screen before anything is saved — and an Undo if you need it.</div>
+  <div class="card">
+    <div class="card-head"><h3>Bulk JSON Upload</h3></div>
+    <div class="card-sub">Select multiple JSON files (Charlotte, Knoxville, Dallas, etc.). A file can be an array of quote objects, an object with a <strong>quotes</strong> array, and/or carry NSE Tools datasets (<strong>nses</strong>, <strong>reps</strong>, <strong>prospects</strong>, <strong>nsemeta</strong>, <strong>customers</strong>) — a full app backup works too. Quotes match by <strong>id</strong> for updates and flag possible duplicates on customer + subject + received date; rep offices &amp; NSE claims are merged so nothing existing is lost. Nothing is written until you approve.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" style="width:auto" onclick="document.getElementById('importJsonFile').click()">⬆ Choose JSON Files</button>
+      <button class="btn btn-ghost" style="width:auto" onclick="exportQuotesJSON()">⬇ Download Template / Current JSON</button>
+      ${canUndo?`<button class="btn btn-ghost" style="width:auto" onclick="undoLastImport()">↩ Undo Last Import</button>`:''}
+    </div>
+    <div style="margin-top:14px;font-size:12px;color:var(--muted)">
+      Recognized fields per quote: ${QUOTE_FIELDS.map(c=>`<span class="tag" style="margin-bottom:4px">${c}</span>`).join(' ')}
+    </div>
+  </div>
+  ${lastHtml}`;
+}
+(function init(){ buildSidebar(); route(); })();
+</script>
+</body>
+</html>
